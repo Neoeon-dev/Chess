@@ -1,6 +1,7 @@
 #pragma once
 
 #include "MoveState.h"
+#include <array>
 #include <vector>
 
 class Board{
@@ -65,7 +66,7 @@ public:
 
     std::vector<Move> generateMovesKing(const Square&);
 
-    std::vector<Move> generateMovesPawn(const Square&);
+    std::vector<Move> generateMovesPawn(const Square&, int);
 
     //Helper Funtions
 
@@ -104,5 +105,7 @@ namespace BoardUtils{
     bool isLegalMoveKing(const Move&);
 
     bool isLegalMovePawn(const Move&, const Color&);
+
+    Square toSquare(int, int);
 
 }

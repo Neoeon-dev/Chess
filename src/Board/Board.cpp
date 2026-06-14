@@ -248,6 +248,11 @@ bool BoardUtils::isLegalMovePawn(const Move& move, const Color& side){
     return false;
 }
 
+Square BoardUtils::toSquare(int rank, int file){
+    Square pos = Square((rank+8)*8 + file);
+    return pos;
+}
+
 //Constructors Definition
 
 Board::Board(){
@@ -881,14 +886,21 @@ bool Board::isLegalMove(const Move& move){
 
 std::vector<Move> Board::generateMovesBishop(const Square& pos){
     std::vector<Move> moves;
-    int file = pos%8, rank = pos/8, count = 0, URlimit = (rank > file)?(8-rank):(8-file), LLlimit = (rank > file)?file:rank, ULlimit = (rank + file < 8)?file: (8 - rank), LRlimit = (rank+file < 8)?rank:(8-file);
+    PieceType promotion = NILL;
+    bool isEnPassant = false, isCastle = false;
+    int file = pos%8, rank = pos/8, URlimit = (rank > file)?(8-rank):(8-file), LLlimit = (rank > file)?file:rank, ULlimit = (rank + file < 8)?file: (8 - rank), LRlimit = (rank+file < 8)?rank:(8-file);
     for(int i = 1;i<URlimit;i++){
         if(!isValid(rank+i, file+i)) continue;
         if(isValidIndex(rank+i, file+i)){
-            count++;
+            Square from = pos, to = BoardUtils::toSquare(rank+i,file+i);
+            Move move(from, to, promotion, isEnPassant, isCastle);
+            moves.push_back(move);
         }
         if(BoardUtils::isChessPiece(board[rank+i][file+i])){
             if(!BoardUtils::isSameColor(board[rank+i][file+i], board[rank][file])){
+                Square from = pos, to = BoardUtils::toSquare(rank+i,file+i);
+                Move move(from, to, promotion, isEnPassant, isCastle);
+                moves.push_back(move);
             }
             break;
         }
@@ -896,32 +908,258 @@ std::vector<Move> Board::generateMovesBishop(const Square& pos){
     for(int i = 1;i<=LLlimit;i++){
         if(!isValid(rank-i, file-i)) continue;
         if(isValidIndex(rank-i, file-i)){
-            count++;
+            Square from = pos, to = BoardUtils::toSquare(rank-i,file-i);
+            Move move(from, to, promotion, isEnPassant, isCastle);
         }
-        if(board[rank-i][file-i] != EMPTY && board[rank-i][file-i] != OCCUPIED){
+        if(BoardUtils::isChessPiece(board[rank-i][file-i])){
+            if(!BoardUtils::isSameColor(board[rank-i][file-i], board[rank][file])){
+                Square from = pos, to = BoardUtils::toSquare(rank-i,file-i);
+                Move move(from, to, promotion, isEnPassant, isCastle);
+                moves.push_back(move);
+            }
             break;
         }
     }
     for(int i = 1;i<=ULlimit;i++){
         if(!isValid(rank+i, file-i)) continue;
         if(isValidIndex(rank+i, file-i)){
-            count++;
+            Square from = pos, to = BoardUtils::toSquare(rank+i,file-i);
+            Move move(from, to, promotion, isEnPassant, isCastle);
         }
-        if(board[rank+i][file-i] != EMPTY && board[rank+i][file-i] != OCCUPIED){
+        if(BoardUtils::isChessPiece(board[rank+i][file-i])){
+            if(!BoardUtils::isSameColor(board[rank+i][file-i], board[rank][file])){
+                Square from = pos, to = BoardUtils::toSquare(rank+i,file-i);
+                Move move(from, to, promotion, isEnPassant, isCastle);
+                moves.push_back(move);
+            }
             break;
         }
     }
     for(int i = 1;i <= LRlimit;i++){
         if(!isValid(rank-i, file+i)) continue;
         if(isValidIndex(rank-i, file+i)){
-            count++;
+            Square from = pos, to = BoardUtils::toSquare(rank-i,file+i);
+            Move move(from, to, promotion, isEnPassant, isCastle);
         }
-        if(board[rank-i][file+i] != EMPTY && board[rank-i][file+i] != OCCUPIED){
+        if(BoardUtils::isChessPiece(board[rank-i][file+i])){
+            if(!BoardUtils::isSameColor(board[rank-i][file+i], board[rank][file])){
+                Square from = pos, to = BoardUtils::toSquare(rank-i,file+i);
+                Move move(from, to, promotion, isEnPassant, isCastle);
+                moves.push_back(move);
+            }
             break;
+        }
+    }
+    return moves;
+}
+
+std::vector<Move> Board::generateMovesRook(const Square& pos){
+    std::vector<Move> moves;
+    PieceType promotion = NILL;
+    bool isEnPassant = false, isCastle = false;
+    int file = pos%8, rank = pos/8;
+    for(int i = 0;i<(8-rank);i++){
+        if(!isValid(rank + i, file)) continue;
+        if(isValidIndex(rank+i, file)){
+            Square from = pos, to = BoardUtils::toSquare(rank+i,file);
+            Move move(from, to, promotion, isEnPassant, isCastle);
+        }
+        if(BoardUtils::isChessPiece(board[rank+i][file])){
+            if(!BoardUtils::isSameColor(board[rank+i][file], board[rank][file])){
+                Square from = pos, to = BoardUtils::toSquare(rank+i,file);
+                Move move(from, to, promotion, isEnPassant, isCastle);
+                moves.push_back(move);
+            }
+            break;
+        }
+    }
+    for(int i = -1;i>=(-rank);i--){
+        if(!isValid(rank + i, file)) continue;
+        if(isValidIndex(rank+i, file)){
+            Square from = pos, to = BoardUtils::toSquare(rank+i,file);
+            Move move(from, to, promotion, isEnPassant, isCastle);
+        }
+        if(BoardUtils::isChessPiece(board[rank+i][file])){
+            if(!BoardUtils::isSameColor(board[rank+i][file], board[rank][file])){
+                Square from = pos, to = BoardUtils::toSquare(rank+i,file);
+                Move move(from, to, promotion, isEnPassant, isCastle);
+                moves.push_back(move);
+            }
+            break;
+        }
+    }
+    for(int i = 0;i<(8-file);i++){
+        if(!isValid(rank, file + i)) continue;
+        if(isValidIndex(rank, file+i)){
+            Square from = pos, to = BoardUtils::toSquare(rank,file+i);
+            Move move(from, to, promotion, isEnPassant, isCastle);
+        }
+        if(BoardUtils::isChessPiece(board[rank][file+i])){
+            if(!BoardUtils::isSameColor(board[rank][file+i], board[rank][file])){
+                Square from = pos, to = BoardUtils::toSquare(rank,file+i);
+                Move move(from, to, promotion, isEnPassant, isCastle);
+                moves.push_back(move);
+            }
+            break;
+        }
+    }
+    for(int i = -1;i>=(-file);i--){
+        if(!isValid(rank, file + i)) continue;
+        if(isValidIndex(rank, file+i)){
+            Square from = pos, to = BoardUtils::toSquare(rank,file+i);
+            Move move(from, to, promotion, isEnPassant, isCastle);
+        }
+        if(BoardUtils::isChessPiece(board[rank][file+i])){
+            if(!BoardUtils::isSameColor(board[rank][file+i], board[rank][file+i])){
+                Square from = pos, to = BoardUtils::toSquare(rank,file+i);
+                Move move(from, to, promotion, isEnPassant, isCastle);
+                moves.push_back(move);
+            }
+            break;
+        }
+    }
+    return moves;
+}
+
+std::vector<Move> Board::generateMovesQueen(const Square& pos){
+    std::vector<Move> moves = generateMovesBishop(pos), rookMoves = generateMovesRook(pos);
+    moves.insert(moves.end(), rookMoves.begin(), rookMoves.end());
+    return moves;
+}
+
+std::vector<Move> Board::generateMovesKnight(const Square& pos){
+    std::vector<Move> moves = generateMovesBishop(pos), rookMoves = generateMovesRook(pos);
+    PieceType promotion = NILL;
+    bool isEnPassant = false, isCastle = false;
+    int file = pos%8, rank = pos/8;
+    for(int i = -1;i<1;i++){
+        if(i == 0) continue;
+        if(isValidIndex(rank + 2*i, file + i)){
+            Square from = pos, to = BoardUtils::toSquare(rank+2*i, file+i);
+            Move move(from, to, promotion, isEnPassant, isCastle);
+            moves.push_back(move);
+        }
+
+        if(isValidIndex(rank + i, file + 2*i)){
+            Square from = pos, to = BoardUtils::toSquare(rank+i, file+2*i);
+            Move move(from, to, promotion, isEnPassant, isCastle);
+            moves.push_back(move);
+        }
+        if(isValid(rank + i, file + 2*i) && BoardUtils::isChessPiece(board[rank+i][file+2*i])){
+            if(!BoardUtils::isSameColor(board[rank+i][file+2*i], board[rank][file])){
+                Square from = pos, to = BoardUtils::toSquare(rank+i, file+2*i);
+                Move move(from, to, promotion, isEnPassant, isCastle);
+                moves.push_back(move);
+            }
+        }
+        if(isValid(rank + 2*i, file + i) && BoardUtils::isChessPiece(board[rank+2*i][file+i])){
+            if(!BoardUtils::isSameColor(board[rank+2*i][file+i], board[rank][file])){
+                Square from = pos, to = BoardUtils::toSquare(rank+2*i, file+i);
+                Move move(from, to, promotion, isEnPassant, isCastle);
+                moves.push_back(move);
+            }
+        }
+    }
+    for(int i = -1;i<1;i++){
+        if(i == 0) continue;
+        if(isValidIndex(rank + 2*i, file - i)){
+            Square from = pos, to = BoardUtils::toSquare(rank+2*i, file-i);
+            Move move(from, to, promotion, isEnPassant, isCastle);
+            moves.push_back(move);
+        }
+
+        if(isValidIndex(rank + i, file - 2*i)){
+            Square from = pos, to = BoardUtils::toSquare(rank+i, file-2*i);
+            Move move(from, to, promotion, isEnPassant, isCastle);
+            moves.push_back(move);
+        }
+        if(isValid(rank + i, file - 2*i) && BoardUtils::isChessPiece(board[rank+i][file-2*i])){
+            if(!BoardUtils::isSameColor(board[rank+i][file-2*i], board[rank][file])){
+                Square from = pos, to = BoardUtils::toSquare(rank+i, file-2*i);
+                Move move(from, to, promotion, isEnPassant, isCastle);
+                moves.push_back(move);
+            }
+        }
+        if(isValid(rank + 2*i, file - i) && BoardUtils::isChessPiece(board[rank+2*i][file-i])){
+            if(!BoardUtils::isSameColor(board[rank+2*i][file-i], board[rank][file])){
+                Square from = pos, to = BoardUtils::toSquare(rank+2*i, file-i);
+                Move move(from, to, promotion, isEnPassant, isCastle);
+                moves.push_back(move);
+            }
+        }
+    }
+    return moves;
+}
+
+std::vector<Move> Board::generateMovesKing(const Square& pos){
+    std::vector<Move> moves;
+    PieceType promotion = NILL;
+    bool isEnPassant = false, isCastle = false;
+    int position = pos, file = pos%8, rank = pos/8;
+    for(int i = -1; i <= 1; i++){
+        for(int j = -1; j <= 1; j++){
+            if(i == 0 && j == 0) continue;
+            if(!isValid(rank + i, file + j)) continue;
+            if(isValidIndex(rank + i, file + j)){
+                Square from = pos, to = BoardUtils::toSquare(rank+i, file+j);
+                Move move(from, to, promotion, isEnPassant, isCastle);
+                moves.push_back(move);
+            }
+            if(BoardUtils::isChessPiece(board[rank][file])){
+                if(!BoardUtils::isSameColor(board[rank+i][file+j], board[rank][file])){
+                    Square from = pos, to = BoardUtils::toSquare(rank+i, file+j);
+                    Move move(from, to, promotion, isEnPassant, isCastle);
+                    moves.push_back(move);
+                }
+            }
+        }
+    }
+    return moves;
+}
+
+std::vector<Move> Board::generateMovesPawn(const Square& pos, int side){
+    std::vector<Move> moves;
+    PieceType promotion = NILL;
+    bool isEnPassant = false, isCastle = false;
+    int file = pos%8, rank = pos/8;
+    if(!side){
+        side = -1;
+    }
+    for(int i = -1;i<1;i++){
+        if(!isValid(rank + side, file + i)) continue;
+        if(isValidIndex(rank + side, file + i) && i == 0){
+            Square from = pos, to = BoardUtils::toSquare(rank+side, file+i);
+            Move move(from, to, promotion, isEnPassant, isCastle);
+            moves.push_back(move);
+        }
+        if(BoardUtils::isChessPiece(board[rank+side][file+i]) && i!=0){\
+            Square from = pos, to = BoardUtils::toSquare(rank+side, file+i);
+            Move move(from, to, promotion, isEnPassant, isCastle);
+            moves.push_back(move);
         }
     }
 }
 
 std::vector<Move> Board::generateMovesPiece(const Square& pos){
-
+    std::vector<Move> moves, pieceMoves;
+    int file = pos%8, rank = pos/8;
+    switch (BoardUtils::what_piece(board[rank][file]))
+    {
+    case ROOK:
+        pieceMoves = generateMovesRook(pos);
+        break;
+    case BISHOP:
+        pieceMoves = generateMovesBishop(pos);
+    case KNIGHT:
+        pieceMoves = generateMovesKnight(pos);
+    case QUEEN:
+        pieceMoves = generateMovesQueen(pos);
+    case KING:
+        pieceMoves = generateMovesKing(pos);
+    case PAWN:
+        pieceMoves = generateMovesPawn(pos, sideToMove);
+    default:
+        break;
+    }
+    return moves;
 }
