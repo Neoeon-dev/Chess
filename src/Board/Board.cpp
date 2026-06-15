@@ -79,9 +79,9 @@ std::vector<Square> Board::Cross(const Square& pos,const Color& side){
 std::vector<Square> Board::Plus(const Square& pos,const Color& side){
     std::vector<Square> attackers;
     int file = pos%8, rank = pos/8, count = 0;
-    for(int i = 0;i<(8-rank);i++){
+    for(int i = 1;i<(8-rank);i++){
         if(!isValid(rank + i, file)) continue;
-        if(board[rank + i][file] != EMPTY && board[rank + i][file] != OCCUPIED){
+        if(BoardUtils::isChessPiece(board[rank+i][file])){
             int row = rank + i, col = file;
             Square index = (Square)(row*8 + col);
             if(board[row][col] == WROOK && side == BLACK) attackers.push_back(index);
@@ -103,7 +103,7 @@ std::vector<Square> Board::Plus(const Square& pos,const Color& side){
             break;
         }
     }
-    for(int i = 0;i<(8-file);i++){
+    for(int i = 1;i<(8-file);i++){
         if(!isValid(rank, file + i)) continue;
         if(board[rank][file + i] != EMPTY && board[rank][file + i] != OCCUPIED){
             int row = rank, col = file + i;
@@ -145,34 +145,16 @@ std::vector<Square> Board::Plus(const Square& pos,const Color& side){
 std::vector<Square> Board::L(const Square& pos,const Color& side){
     std::vector<Square> attackers;
     int file = pos%8, rank = pos/8, count = 0;
-    for(int i = -1;i<1;i++){
-        if(i == 0) continue;
-        if(isValid(rank + i, file + 2*i) && board[rank + i][file + 2*i] != EMPTY && board[rank + i][file + 2*i] != OCCUPIED){
-            int row = rank + i, col = file + 2*i;
-            Square index = (Square)(row*8 + col);
-            if(board[row][col] == WKNIGHT && side == BLACK) attackers.push_back(index);
-            if(board[row][col] == BKNIGHT && side == WHITE) attackers.push_back(index);
-        }
-        if(isValid(rank + 2*i, file + i) && board[rank + 2*i][file + i] != EMPTY && board[rank + 2*i][file + i] != OCCUPIED){
-            int row = rank + 2*i, col = file + i;
-            Square index = (Square)(row*8 + col);
-            if(board[row][col] == WKNIGHT && side == BLACK) attackers.push_back(index);
-            if(board[row][col] == BKNIGHT && side == WHITE) attackers.push_back(index);
-        }
-    }
-    for(int i = -1;i<1;i++){
-        if(i == 0) continue;
-        if(isValidIndex(rank + 2*i, file - i) && board[rank + 2*i][file - i] != EMPTY && board[rank + 2*i][file - i] != OCCUPIED){
-            int row = rank + 2*i, col = file - i;
-            Square index = (Square)(row*8 + col);
-            if(board[row][col] == WKNIGHT && side == BLACK) attackers.push_back(index);
-            if(board[row][col] == BKNIGHT && side == WHITE) attackers.push_back(index);
-        }
-        if(isValidIndex(rank + i, file - 2*i) && board[rank + i][file - 2*i] != EMPTY && board[rank + i][file - 2*i] != OCCUPIED){
-            int row = rank + i, col = file - 2*i;
-            Square index = (Square)(row*8 + col);
-            if(board[row][col] == WKNIGHT && side == BLACK) attackers.push_back(index);
-            if(board[row][col] == BKNIGHT && side == WHITE) attackers.push_back(index);
+    int dr[8] = {1, 1, -1, -1, 2, 2, -2,-2};
+    int df[8] = {2, -2, 2, -2, 1, -1, 1, -1};
+    for(int i = 0;i<8;i++){
+        int new_rank = rank+dr[i];
+        int new_file = file+df[i];
+        if(!isValid(new_rank, new_file)) continue;
+        if(BoardUtils::isChessPiece(board[new_rank][new_file]) && !BoardUtils::isSameColor(board[new_rank][new_file], board[rank][file])){
+            if(BoardUtils::what_piece(board[new_rank][new_file]) == KNIGHT){
+                attackers.push_back(BoardUtils::toSquare(new_rank, new_file));
+            }
         }
     }
     return attackers;
@@ -199,7 +181,7 @@ std::vector<Move> Board::castlingMoves(const Square& pos, const Color& side){
             }
         }
         if(castlingRights & BLACK_QUEENSIDE){
-            if(!BoardUtils::isChessPiece(board[0][3]) && !BoardUtils::isChessPiece(board[0][2]) && !BoardUtils::isChessPiece(board[7][1])){
+            if(!BoardUtils::isChessPiece(board[0][3]) && !BoardUtils::isChessPiece(board[0][2]) && !BoardUtils::isChessPiece(board[0][1])){
                 moves.push_back(Move(pos, BoardUtils::toSquare(0, 2), NILL, false, true));
             }
         }
@@ -229,52 +211,100 @@ bool BoardUtils::isSameColor(const Pieces& piece1, const Pieces& piece2){
     return false;
 }
 
-bool BoardUtils::isLegalMoveRook(const Move& move){
+bool Board::isLegalMoveRook(const Move& move){
     int file1 = move.from%8, rank1 = move.from/8, file2 = move.to%8, rank2 = move.to/8;
     if(rank1 != rank2 && file1 != file2) return false;
+    int dr = rank2 - rank1, df = file2 - file1;
+    if(dr != 0) dr = (dr > 0)?1:-1;
+    if(df != 0) df = (df > 0)?1:-1;
+    for(int i = 1;isValidIndex(rank1 + dr*i, file1 + df*i) == true;i++){
+        if(rank1 + dr*i == rank2 && file1 + df*i == file2) break;
+        if(BoardUtils::isChessPiece(board[rank1 + dr*i][file1 + df*i])) return false;
+    }
+    if(BoardUtils::isChessPiece(board[rank2][file2]) && BoardUtils::isSameColor(board[rank1][file1], board[rank2][file2]))
+        return false;
     return true;
 }
 
-bool BoardUtils::isLegalMoveBishop(const Move& move){
+bool Board::isLegalMoveBishop(const Move& move){
     int file1 = move.from%8, rank1 = move.from/8, file2 = move.to%8, rank2 = move.to/8;
     if((rank2 - rank1 != file2 - file1) && (rank2 - rank1 != file1 - file2)) return false;
+    int dr = rank2 - rank1, df = (file2 - file1);
+    dr = (dr > 0)?1:-1;
+    df = (df > 0)?1:-1;
+    int file = file1, rank=rank1;
+    while(isValidIndex(rank, file) == true){
+        rank += dr;
+        file += df;
+        if(rank == rank2 && file == file2) break;
+        if(BoardUtils::isChessPiece(board[rank][file])) return false;
+    }
     return true;
 }
 
-bool BoardUtils::isLegalMoveKnight(const Move& move){
+bool Board::isLegalMoveKnight(const Move& move){
     int file1 = move.from%8, rank1 = move.from/8, file2 = move.to%8, rank2 = move.to/8;
-    int index1 = mod(rank2 - rank1), index2 = mod(file2 - file1);
+    int index1 = BoardUtils::mod(rank2 - rank1), index2 = BoardUtils::mod(file2 - file1);
     if(index1 != 2*index2 && index2 != 2*index1) return false;
+    if(index1 == 0 || index2 == 0) return false;
+    if(BoardUtils::isChessPiece(board[rank2][file2]) && BoardUtils::isSameColor(board[rank1][file1], board[rank2][file2]))
+        return false;
     return true;
 }
 
-bool BoardUtils::isLegalMoveQueen(const Move& move){
+bool Board::isLegalMoveQueen(const Move& move){
     bool check1 = isLegalMoveBishop(move), check2 = isLegalMoveRook(move);
     if(check1 || check2) return true;
     return false;
 }
 
-bool BoardUtils::isLegalMoveKing(const Move& move){
+bool Board::isLegalMoveKing(const Move& move){
     int file1 = move.from%8, rank1 = move.from/8, file2 = move.to%8, rank2 = move.to/8;
-    int diff1 = mod(file2 - file1), diff2 = mod(rank2 - rank1);
-    if(diff1 != 1 && diff2 != 1 && !move.isCastle) return false;
+    int diff1 = BoardUtils::mod(file2 - file1), diff2 = BoardUtils::mod(rank2 - rank1);
+    if((diff1 > 1 || diff2 > 1) && !move.isCastle) return false;
     if(move.isCastle){
         if((rank1 != 0 || rank2 != 0) && (rank1 != 7 || rank2 != 7)) return false;
         if(diff1 != 2) return false;
+        if(sideToMove == WHITE){
+            if(file1 != 4) return false;
+            if(file2 != 6 && file2 != 2) return false;
+        }
+        else{
+            if(file1 != 4) return false;
+            if(file2 != 6 && file2 != 2) return false;
+        }
     }
     return true;
 }
 
-bool BoardUtils::isLegalMovePawn(const Move& move, const Color& side){
+bool Board::isLegalMovePawn(const Move& move, const Color& side){
     int file1 = move.from%8, rank1 = move.from/8, file2 = move.to%8, rank2 = move.to/8, diff1 = file2-file1, diff2 = rank2 - rank1;
+    if(diff2 > 0 && side == WHITE) return false;
+    if(diff2 < 0 && side == BLACK) return false;
+    if(diff2 == -2 || diff2 == 2){
+        if(side == WHITE){
+            if(rank1 != 6) return false;
+            if(diff1 != 0) return false;
+            if(BoardUtils::isChessPiece(board[rank1-1][file1]) || BoardUtils::isChessPiece(board[rank2][file2])) return false;
+        }
+        else{
+            if(rank1 != 1) return false;
+            if(diff1 != 0) return false;
+            if(BoardUtils::isChessPiece(board[rank1+1][file1]) || BoardUtils::isChessPiece(board[rank2][file2])) return false;
+        }
+    }
     if(side == WHITE){
-        if(diff2 != -1) return false;
-        if(diff1 != -1 && diff1 != 1 && diff1 != 0) return false;
+        if(diff2 != -2 && diff2 != -1) return false;
+        if(diff2 != -2 && diff1 != -1 && diff1 != 1 && diff1 != 0) return false;
+        if(diff2 == -2 && diff1 != 0) return false;
+        if(diff2 == -2 && rank1 != 6) return false;
         return true;
     }
     else{
-        if(diff2 != 1) return false;
-        if(diff1 != -1 && diff1 != 1 && diff1 != 0) return false;
+        if(diff2 != 2 && diff2 != 1) return false;
+        if(diff2 != 2 && diff1 != -1 && diff1 != 1 && diff1 != 0) return false;
+        if(diff2 == 2 && diff1 != 0) return false;
+        if(diff2 == 2 && rank1 != 1) return false;
         return true;
     }
     return false;
@@ -322,17 +352,15 @@ Board::Board(){
     this->sideToMove = WHITE;
     this->castlingRights = Default_Rights;
     this->enPassantSquare = NO_SQUARE;
-    this->prev_move = MoveState();
     this->BlackKing = E1;
     this->WhiteKing = E8;
 }
 
-Board::Board(std::array<std::array<Pieces, 8>, 8> board, Color sideToMove, CastlingRights castlingRights, Square enPassantSquare, MoveState prev_move, Square BlackKing, Square WhiteKing){
+Board::Board(std::array<std::array<Pieces, 8>, 8> board, Color sideToMove, CastlingRights castlingRights, Square enPassantSquare, Square BlackKing, Square WhiteKing){
     this->board = board;
     this->sideToMove = sideToMove;
     this->castlingRights = castlingRights;
     this->enPassantSquare = enPassantSquare;
-    this->prev_move = prev_move;
     this->BlackKing = BlackKing;
     this->WhiteKing = WhiteKing;
 }
@@ -646,121 +674,45 @@ bool Board::ischeck(const Color& side){
 }
 
 bool Board::ischeckmate(){
-    std::vector<Square> attackers;
-    std::array<std::array<Pieces, 8>, 8> board_occupied = Occupied(sideToMove);
-    if(sideToMove == BLACK){
-        attackers = Attackers(BlackKing, BLACK);
+    std::vector<Move> moves = generateValidMoves();
+    Square pos;
+    if(sideToMove == WHITE){
+        pos = WhiteKing;
     }
     else{
-        attackers = Attackers(WhiteKing, WHITE);
+        pos = BlackKing;
     }
-    if(attackers.size() == 0) return false;
-    if(attackers.size() > 1){
-        int file, rank;
-        if(sideToMove == WHITE){
-            file = WhiteKing%8, rank = WhiteKing/8;
+    std::vector<Square> attackers = Attackers(pos, sideToMove);
+    if(moves.empty()){
+        if(!attackers.empty()){
+            return true;
         }
         else{
-            file = BlackKing%8, rank = BlackKing/8;
-        }
-        for(int i = 0;i<8;i++){
-            for(int j = 0;j<8;j++){
-                if(board_occupied[i][j] == EMPTY || (board_occupied[i][j] != OCCUPIED && board_occupied[i][j] != OCCUPIEDPIECE && board_occupied[i][j]%2 != sideToMove)){
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-    for(int i = 0;i<8;i++){
-        for(int j = 0;j<8;j++){
-            if(board_occupied[i][j] == EMPTY || (board_occupied[i][j] != OCCUPIED && board_occupied[i][j] != OCCUPIEDPIECE && board_occupied[i][j]%2 != sideToMove)){
-                return false;
-            }
+            return false;
         }
     }
-    std::vector<Square> defenders;
-    if(sideToMove == BLACK){
-        defenders = Attackers(attackers[0], WHITE);
-    }
-    else{
-        defenders = Attackers(attackers[0], BLACK);
-    }
-    if(defenders.size() >= 1) return false;
-    return true;
+    return false;
 }
 
 bool Board::isstalemate(){
-    std::vector<Square> attackers;
-    int file, rank, side;
-    if(sideToMove == BLACK){
-        attackers = Attackers(BlackKing, BLACK);
-        file = BlackKing%8, rank = BlackKing/8;
-        side = 1;
+    std::vector<Move> moves = generateValidMoves();
+    Square pos;
+    if(sideToMove == WHITE){
+        pos = WhiteKing;
     }
     else{
-        attackers = Attackers(WhiteKing, WHITE);
-        file = WhiteKing%8, rank = WhiteKing/8;
-        side = 0;
+        pos = BlackKing;
     }
-    if(attackers.size() >= 1) return false;
-
-    std::array<std::array<Pieces, 8>, 8> board_occupied = Occupied((int)sideToMove);
-
-    for(int i = -1;i<=1;i++){
-        for(int j = -1;j<=1;j++){
-            if(i == 0 && j == 0) continue;
-            if(!isValid(i, j))
-            if(board_occupied[rank+i][file+j] == EMPTY || board_occupied[rank+i][file+j]%2 == side) return false;
+    std::vector<Square> attackers = Attackers(pos, sideToMove);
+    if(moves.empty()){
+        if(!attackers.empty()){
+            return false;
+        }
+        else{
+            return true;
         }
     }
-
-    board_occupied = Occupied(!((int)sideToMove));
-    for(int i = 0;i<8;i++){
-        for(int j = 0;j<8;j++){
-            if(board_occupied[i][j] == WKING && sideToMove == WHITE) continue;
-            if(board_occupied[i][j] == BKING && sideToMove == BLACK) continue;
-            if(board_occupied[i][j] == OCCUPIED || board_occupied[i][j] == OCCUPIEDPIECE){
-                if(board[i][j]%2 == 0 && sideToMove == WHITE) continue;
-                if(board[i][j]%2 == 1 && sideToMove == BLACK) continue;
-                if(board[i][j] == WPAWN){
-                    if(board[i-1][j] != EMPTY) continue;
-                }
-                if(board[i][j] == BPAWN){
-                    if(board[i+1][j] != EMPTY) continue;
-                }
-                return false;
-            }
-        }
-    }
-
-    for(int i = 3;i<=4;i++){
-        for(int j = 0;j<7;j++){
-            Square index1 = Square(8*i + j), index2 = Square(8*i + j + 1);
-            if(isEnpassant(index1, index2)){
-                return false;
-            }
-        }
-    }
-
-    if(sideToMove == BLACK){
-        if(castlingRights & BLACK_KINGSIDE){
-            if(board[0][5] == EMPTY && board[0][6] == EMPTY) return false;
-        }
-        if(castlingRights & BLACK_QUEENSIDE){
-            if(board[0][1] == EMPTY && board[0][2] == EMPTY && board[0][3] == EMPTY) return false;
-        }
-    }
-    else{
-        if(castlingRights & WHITE_KINGSIDE){
-            if(board[7][5] == EMPTY && board[7][6] == EMPTY) return false;
-        }
-        if(castlingRights & WHITE_QUEENSIDE){
-            if(board[7][1] == EMPTY && board[7][2] == EMPTY && board[7][3] == EMPTY) return false;
-        }
-    }
-
-    return true;
+    return false;
 }
 
 //Legal Move
@@ -768,6 +720,7 @@ bool Board::isstalemate(){
 Board Board::movePiece(const Move& move){
     Board new_board = *this;
     int file1 = move.from%8, rank1 = move.from/8, file2 = move.to%8, rank2 = move.to/8;
+    new_board.enPassantSquare = NO_SQUARE;
     if(move.isCastle){
         if (board[rank1][file1] == WKING) {
             new_board.board[rank1][file1] = EMPTY;   // clear E1
@@ -844,6 +797,7 @@ Board Board::movePiece(const Move& move){
             else{
                 new_board.board[rank2][file2] = BQUEEN;
             }
+            break;
         }
         new_board.sideToMove = BoardUtils::oppositeColor(board[rank1][file1]);
         return new_board;
@@ -851,6 +805,35 @@ Board Board::movePiece(const Move& move){
     new_board.board[rank1][file1] = EMPTY;
     new_board.board[rank2][file2] = board[rank1][file1];
     new_board.sideToMove = BoardUtils::oppositeColor(board[rank1][file1]);
+    if(board[rank1][file1] == WKING){
+        new_board.WhiteKing = BoardUtils::toSquare(rank2,file2);
+        new_board.castlingRights &= (~WHITE_KINGSIDE);
+        new_board.castlingRights &= (~WHITE_QUEENSIDE);
+    }
+    if(board[rank1][file1] == BKING){
+        new_board.BlackKing = BoardUtils::toSquare(rank2,file2);
+        new_board.castlingRights &= (~BLACK_KINGSIDE);
+        new_board.castlingRights &= (~BLACK_QUEENSIDE);
+    }
+    if(board[rank1][file1] == WROOK || board[rank2][file2] == WROOK){
+        if(rank1 == 7 && file1 == 7){
+            new_board.castlingRights &= (~WHITE_KINGSIDE);
+        }
+        if(rank1 == 7 && file1 == 0){
+            new_board.castlingRights &= (~WHITE_QUEENSIDE);
+        }
+    }
+    if(board[rank1][file1] == BROOK || board[rank2][file2] == BROOK){
+        if(rank1 == 0 && file1 == 7){
+            new_board.castlingRights &= (~BLACK_KINGSIDE);
+        }
+        if(rank1 == 0 && file1 == 0){
+            new_board.castlingRights &= (~BLACK_QUEENSIDE);
+        }
+    }
+    if(BoardUtils::what_piece(board[rank1][file1]) == PAWN && (rank2 - rank1 == 2 || rank1 - rank2 == 2)){
+        new_board.enPassantSquare = BoardUtils::toSquare(rank1 + (rank2 - rank1)/2, file1);
+    }
     return new_board;
 }
 
@@ -868,25 +851,29 @@ bool Board::isLegalMove(const Move& move){
         if(sideToMove == WHITE){
             if(rank1 != rank2) return false;
             if(rank1 != 7) return false;
-            if(castlingRights & WHITE_KINGSIDE){
+            if((castlingRights & WHITE_KINGSIDE) && file2 == 6){
+                std::vector<Square> attackers_4 = Attackers(WhiteKing, WHITE), attackers_5 = Attackers(BoardUtils::toSquare(7, 5), WHITE), attackers_6 = Attackers(BoardUtils::toSquare(7, 6), WHITE);
+                if(attackers_4.size() > 0 || attackers_5.size() > 0 || attackers_6.size() > 0) return false;
                 if(board[7][6] != EMPTY || board[7][5] != EMPTY) return false;
-                if(file2 != 6) return false;
             }
-            else{
+            if((castlingRights & WHITE_QUEENSIDE) && file2 == 2){
+                std::vector<Square> attackers_1 = Attackers(WhiteKing, WHITE), attackers_2 = Attackers(BoardUtils::toSquare(7, 3), WHITE), attackers_3 = Attackers(BoardUtils::toSquare(7, 2), WHITE);
+                if(attackers_1.size() > 0 || attackers_2.size() > 0 || attackers_3.size() > 0) return false;
                 if(board[7][3] != EMPTY || board[7][2] != EMPTY || board[7][1] != EMPTY) return false;
-                if(file2 != 2) return false;
             }
         }
         else{
             if(rank1 != rank2) return false;
             if(rank1 != 0) return false;
-            if(castlingRights & BLACK_KINGSIDE){
+            if((castlingRights & BLACK_KINGSIDE) && file2 == 6){
+                std::vector<Square> attackers_4 = Attackers(BlackKing, BLACK), attackers_5 = Attackers(BoardUtils::toSquare(0, 5), BLACK), attackers_6 = Attackers(BoardUtils::toSquare(0, 6), BLACK);
+                if(attackers_4.size() > 0 || attackers_5.size() > 0 || attackers_6.size() > 0) return false;
                 if(board[0][6] != EMPTY || board[0][5] != EMPTY) return false;
-                if(file2 != 6) return false;
             }
-            else{
+            if((castlingRights & BLACK_QUEENSIDE) && file2 == 2){
+                std::vector<Square> attackers_1 = Attackers(BlackKing, BLACK), attackers_2 = Attackers(BoardUtils::toSquare(0, 3), BLACK), attackers_3 = Attackers(BoardUtils::toSquare(0, 2), BLACK);
+                if(attackers_1.size() > 0 || attackers_2.size() > 0 || attackers_3.size() > 0) return false;
                 if(board[0][3] != EMPTY || board[0][2] != EMPTY || board[0][1] != EMPTY) return false;
-                if(file2 != 2) return false;
             }
         }
     }
@@ -906,38 +893,42 @@ bool Board::isLegalMove(const Move& move){
     else if(move.promotion != NILL){
         if(sideToMove == WHITE){
             if(rank2 - rank1 != -1) return false;
+            if(file2-file1 != -1 && file2-file1 != 0 && file2-file1 != 1) return false;
         }
         else{
             if(rank2 - rank1 != 1) return false;
+            if(file2-file1 != -1 && file2-file1 != 0 && file2-file1 != 1) return false;
         }
         if(move.promotion == KING) return false;
-        if(board[rank2][file2] != EMPTY) return false;
+        if(BoardUtils::isChessPiece(board[rank2][file2]) && BoardUtils::isSameColor(board[rank2][file2], board[rank1][file1])) return false;
     }
     Board new_board = movePiece(move);
     switch (BoardUtils::what_piece(board[rank1][file1]))
     {
     case ROOK:
-        if(!BoardUtils::isLegalMoveRook(move)) return false;
+        if(!Board::isLegalMoveRook(move)) return false;
         break;
     
     case BISHOP:
-        if(!BoardUtils::isLegalMoveBishop(move)) return false;
+        if(!Board::isLegalMoveBishop(move)) return false;
         break;
     
     case KNIGHT:
-        if(!BoardUtils::isLegalMoveKnight(move)) return false;
+        if(!Board::isLegalMoveKnight(move)) return false;
         break;
 
     case QUEEN:
-        if(!BoardUtils::isLegalMoveQueen(move)) return false;
+        if(!Board::isLegalMoveQueen(move)) return false;
         break;
     
     case KING:
-        if(!BoardUtils::isLegalMoveKing(move)) return false;
+        if(!Board::isLegalMoveKing(move)) return false;
         break;
 
     case PAWN:
-        if(!BoardUtils::isLegalMovePawn(move, sideToMove)) return false;
+        if(!Board::isLegalMovePawn(move, sideToMove)) return false;
+        if(file2 - file1 == -1 && !BoardUtils::isChessPiece(board[rank2][file2])) return false;
+        if(file2 - file1 == 1 && !BoardUtils::isChessPiece(board[rank2][file2])) return false;
         break;
     
     default:
@@ -1130,10 +1121,10 @@ std::vector<Move> Board::generateValidMoves(){
     std::vector<Move> moves;
     int file, rank;
     if(sideToMove == WHITE){
-        file = WhiteKing%8, rank = WhiteKing%8;
+        file = WhiteKing%8, rank = WhiteKing/8;
     }
     else{
-        file = BlackKing%8, rank = BlackKing%8;
+        file = BlackKing%8, rank = BlackKing/8;
     }
     for(int i = 0;i<8;i++){
         for(int j = 0;j<8;j++){

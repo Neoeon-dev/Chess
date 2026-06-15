@@ -10,7 +10,6 @@ public:
     Color sideToMove;
     CastlingRights castlingRights;
     Square enPassantSquare;
-    MoveState prev_move;
     Square BlackKing;
     Square WhiteKing;
 
@@ -18,7 +17,7 @@ public:
 
     Board();
 
-    Board(std::array<std::array<Pieces, 8>, 8> board, Color sideToMove, CastlingRights castlingRights, Square enPassantSquare, MoveState prev_move, Square BlackKing, Square WhiteKing);
+    Board(std::array<std::array<Pieces, 8>, 8> board, Color sideToMove, CastlingRights castlingRights, Square enPassantSquare, Square BlackKing, Square WhiteKing);
 
     //Methods Declaration
 
@@ -52,6 +51,18 @@ public:
 
     bool isEnpassant(const Square&, const Square&);
 
+    bool isLegalMoveRook(const Move&);
+
+    bool isLegalMoveBishop(const Move&);
+
+    bool isLegalMoveKnight(const Move&);
+
+    bool isLegalMoveQueen(const Move&);
+
+    bool isLegalMoveKing(const Move&);
+
+    bool isLegalMovePawn(const Move&, const Color&);
+
     Board movePiece(const Move&);
 
     std::vector<Move> generateMovesPiece(const Square&);
@@ -80,6 +91,7 @@ public:
 
     std::vector<Move> castlingMoves(const Square&, const Color&);
 
+    
 
 };
 
@@ -98,18 +110,6 @@ namespace BoardUtils{
     bool isChessPiece(const Pieces&);
 
     PieceType what_piece(const Pieces&);
-
-    bool isLegalMoveRook(const Move&);
-
-    bool isLegalMoveBishop(const Move&);
-
-    bool isLegalMoveKnight(const Move&);
-
-    bool isLegalMoveQueen(const Move&);
-
-    bool isLegalMoveKing(const Move&);
-
-    bool isLegalMovePawn(const Move&, const Color&);
 
     Square toSquare(int, int);
 
