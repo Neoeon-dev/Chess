@@ -1,6 +1,6 @@
 #include "Enums.h"
 
-std::array<std::array<Pieces, 8>, 8> Default_Board{{
+const std::array<std::array<Pieces, 8>, 8> Default_Board{{
     {BROOK, BKNIGHT, BBISHOP, BQUEEN, BKING, BBISHOP, BKNIGHT, BROOK},
     {BPAWN, BPAWN, BPAWN, BPAWN, BPAWN, BPAWN, BPAWN, BPAWN},
     {EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY},

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Enums/Enums.h"
+#include "Enums.h"
 
 class Move{
 public:

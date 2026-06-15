@@ -38,7 +38,7 @@ public:
 
     std::vector<Square> Attackers(const Square& pos, Color side);
 
-    bool ischeck();
+    bool ischeck(const Color&);
 
     bool ischeckmate();
 
@@ -64,9 +64,11 @@ public:
 
     std::vector<Move> generateMovesQueen(const Square&);
 
-    std::vector<Move> generateMovesKing(const Square&);
+    std::vector<Move> generateMovesKing(const Square&, const Color& side);
 
     std::vector<Move> generateMovesPawn(const Square&, int);
+
+    std::vector<Move> generateValidMoves();
 
     //Helper Funtions
 
@@ -75,6 +77,9 @@ public:
     std::vector<Square> Plus(const Square&,const Color&);
 
     std::vector<Square> L(const Square&,const Color&);
+
+    std::vector<Move> castlingMoves(const Square&, const Color&);
+
 
 };
 
@@ -108,4 +113,9 @@ namespace BoardUtils{
 
     Square toSquare(int, int);
 
+    std::vector<Move> promotionGenerations(const Square& from, const Square& to);
+
+    Color whatColor(const Pieces&);
+
+    Color oppositeColor(const Pieces&);
 }
