@@ -3,7 +3,7 @@
 Move::Move(){
     this->from = A1;
     this->to = A1;
-    this->promotion = QUEEN;
+    this->promotion = NILL;
     this->isCastle = false;
     this->isEnPassant = false;
 }

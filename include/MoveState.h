@@ -6,6 +6,7 @@ class MoveState{
 public:
     Move move;
     Pieces CapturedPiece;
+    Pieces MovedPiece;
     CastlingRights oldcastlingRights;
     Square oldEnpassantSquare;
     int oldHalfMove;
@@ -15,6 +16,6 @@ public:
 
     MoveState();
 
-    MoveState(Move, Pieces, CastlingRights, Square, int, Hashing);
+    MoveState(Move, Pieces, Pieces, CastlingRights, Square, int, Hashing);
 
 };

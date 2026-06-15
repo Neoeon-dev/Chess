@@ -46,8 +46,12 @@ int main(){
     Board board(Default_Board, WHITE, 15, NO_SQUARE, BoardUtils::toSquare(0, 4), BoardUtils::toSquare(7, 4));
     std::vector<Move> moves = board.generateValidMoves();
     std::cout << moves.size() << "\n";
-    u_int64_t count = Perft(board, 3);
+    u_int64_t count = Perft(board, 5);
     std::cout << count << "\n";
+    std::cout << Perft(board, 4) << "\n";
+    std::cout << Perft(board, 3) << "\n";
+    std::cout << Perft(board, 2) << "\n";
+    std::cout << Perft(board, 1) << "\n";
     for(const Move& move : board.generateValidMoves())
     {
         Board next = board.movePiece(move);

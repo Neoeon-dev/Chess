@@ -9,6 +9,7 @@ add_executable(
     src/Board/Move.cpp
     src/Board/MoveState.cpp
     src/Enums/Enums.cpp
+    src/Game/Game.cpp
 )
 
 target_include_directories(

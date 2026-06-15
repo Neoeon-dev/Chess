@@ -11,9 +11,10 @@ MoveState::MoveState(){
     this->oldhash = 0;
 }
 
-MoveState::MoveState(Move move, Pieces CapturedPiece, CastlingRights oldcastlingRights, Square oldEnpassantSquare, int oldHalfMove, Hashing oldhash){
+MoveState::MoveState(Move move, Pieces CapturedPiece, Pieces MovedPiece, CastlingRights oldcastlingRights, Square oldEnpassantSquare, int oldHalfMove, Hashing oldhash){
     this->move = move;
     this->CapturedPiece = CapturedPiece;
+    this->MovedPiece = MovedPiece;
     this->oldcastlingRights = oldcastlingRights;
     this->oldEnpassantSquare = oldEnpassantSquare;
     this->oldHalfMove = oldHalfMove;
