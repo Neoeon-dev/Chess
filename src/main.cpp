@@ -75,10 +75,29 @@ void generateMovesTill(Board board, int depth)
 
 int main(){
     Board board(Default_Board, WHITE, 15, NO_SQUARE, BoardUtils::toSquare(0, 4), BoardUtils::toSquare(7, 4));
-    std::cout << Perft(board, 1) << "\n";
-    std::cout << Perft(board, 2) << "\n";
-    std::cout << Perft(board, 3) << "\n";
-    std::cout << Perft(board, 4) << "\n";
+    
+    // Test all moves at depth 2 to find which has extra depth 3 moves
+    auto moves1 = board.generateValidMoves();
+    std::cout << "Checking depth 3 nodes for each depth 2 position:\n";
+    
+    for(int i = 0; i < moves1.size(); i++){
+        Board board2 = board.movePiece(moves1[i]);
+        auto moves2 = board2.generateValidMoves();
+        
+        u_int64_t totalDepth3 = 0;
+        for(const Move& m2 : moves2){
+            Board board3 = board2.movePiece(m2);
+            auto moves3 = board3.generateValidMoves();
+            totalDepth3 += moves3.size();
+        }
+        
+        if(totalDepth3 != (u_int64_t)(20 * moves2.size())){  // After a single full move cycle
+            std::cout << "After " << moves1[i].from << "->" << moves1[i].to 
+                      << " then all BLACK moves: total " << totalDepth3
+                      << " (expected " << (20 * moves2.size()) << " for " << moves2.size() << " BLACK moves)\n";
+        }
+    }
+
     std::cout << Perft(board, 5) << "\n";
 
     return 0;

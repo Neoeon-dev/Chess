@@ -854,11 +854,12 @@ Board Board::movePiece(const Move& move){
             break;
         }
         new_board.sideToMove = BoardUtils::oppositeColor(board[rank1][file1]);
-        return new_board;
     }
-    new_board.board[rank1][file1] = EMPTY;
-    new_board.board[rank2][file2] = board[rank1][file1];
-    new_board.sideToMove = BoardUtils::oppositeColor(board[rank1][file1]);
+    else{
+        new_board.board[rank1][file1] = EMPTY;
+        new_board.board[rank2][file2] = board[rank1][file1];
+        new_board.sideToMove = BoardUtils::oppositeColor(board[rank1][file1]);
+    }
     if(board[rank1][file1] == WKING){
         new_board.WhiteKing = BoardUtils::toSquare(rank2,file2);
         new_board.castlingRights &= (~WHITE_KINGSIDE);
@@ -924,8 +925,8 @@ bool Board::isLegalMove(const Move& move){
     if(BoardUtils::isChessPiece(board[rank2][file2]) && BoardUtils::isSameColor(board[rank1][file1], board[rank2][file2])) return false;
 
     if(move.isCastle && !isLegalCastle(move)) return false;
-    else if(move.isEnPassant && !isLegalEnPassant(move)) return false; 
-    else if(move.promotion != NILL && !isLegalPromotion(move)) return false;
+    if(move.isEnPassant && !isLegalEnPassant(move)) return false; 
+    if(move.promotion != NILL && !isLegalPromotion(move)) return false;
 
     Board new_board = movePiece(move);
 
@@ -1049,7 +1050,7 @@ std::vector<Move> Board::generateMovesKing(const Square& pos, const Color& side)
             if(isValidIndex(rank+i, file+j)){
                 moves.push_back(Move(pos, BoardUtils::toSquare(rank+i,file+j), promotion, isEnPassant, isCastle));
             }
-            if(BoardUtils::isChessPiece(board[rank+i][file+j]) && !BoardUtils::isSameColor(board[rank][file], board[rank+i][file+j])){
+            else if(BoardUtils::isChessPiece(board[rank+i][file+j]) && !BoardUtils::isSameColor(board[rank][file], board[rank+i][file+j])){
                 moves.push_back(Move(pos, BoardUtils::toSquare(rank+i,file+j), promotion, isEnPassant, isCastle));
             }
         }
