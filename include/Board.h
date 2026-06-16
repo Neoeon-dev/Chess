@@ -63,6 +63,12 @@ public:
 
     bool isLegalMovePawn(const Move&, const Color&);
 
+    bool isLegalCastle(const Move&);
+
+    bool isLegalEnPassant(const Move&);
+
+    bool isLegalPromotion(const Move&);
+
     Board movePiece(const Move&);
 
     std::vector<Move> generateMovesPiece(const Square&);
@@ -75,9 +81,9 @@ public:
 
     std::vector<Move> generateMovesQueen(const Square&);
 
-    std::vector<Move> generateMovesKing(const Square&, const Color& side);
+    std::vector<Move> generateMovesKing(const Square&, const Color&);
 
-    std::vector<Move> generateMovesPawn(const Square&, int);
+    std::vector<Move> generateMovesPawn(const Square&, const Color&);
 
     std::vector<Move> generateValidMoves();
 
@@ -118,4 +124,6 @@ namespace BoardUtils{
     Color whatColor(const Pieces&);
 
     Color oppositeColor(const Pieces&);
+
+    Hashing generateHash(Board board);
 }

@@ -8,7 +8,7 @@ std::array<std::array<Pieces, 8>, 8> new_board{{
     {EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY},
     {EMPTY, EMPTY, EMPTY, BPAWN, WPAWN, EMPTY, EMPTY, EMPTY},
     {EMPTY, WKNIGHT, EMPTY, EMPTY, WPAWN, EMPTY, EMPTY, EMPTY},
-    {EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, BROOK, EMPTY},
+    {EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY},
     {EMPTY, EMPTY, WPAWN, EMPTY, EMPTY, EMPTY, EMPTY,EMPTY},
     {WROOK, EMPTY, EMPTY, EMPTY, WKING, EMPTY, EMPTY, WROOK}
 }};
@@ -23,6 +23,7 @@ void print_board(const std::array<std::array<Pieces, 8>, 8>& board){
         std::cout << "\n";
     }
     std::cout << "\n";
+    sleep(1);
 }
 
 u_int64_t Perft(Board board, int depth)
@@ -42,38 +43,43 @@ u_int64_t Perft(Board board, int depth)
     return nodes;
 }
 
-int main(){
-    Board board(Default_Board, WHITE, 15, NO_SQUARE, BoardUtils::toSquare(0, 4), BoardUtils::toSquare(7, 4));
-    std::vector<Move> moves = board.generateValidMoves();
-    std::cout << moves.size() << "\n";
-    u_int64_t count = Perft(board, 5);
-    std::cout << count << "\n";
-    std::cout << Perft(board, 4) << "\n";
-    std::cout << Perft(board, 3) << "\n";
-    std::cout << Perft(board, 2) << "\n";
-    std::cout << Perft(board, 1) << "\n";
-    for(const Move& move : board.generateValidMoves())
-    {
-        Board next = board.movePiece(move);
+void generateMovesForPiecesTill(Board board, int depth, const Square& pos)
+{
+    if(depth == 0)
+        return;
 
-        std::cout
-            << move.from
-            << " -> "
-            << move.to
-            << " : "
-            << Perft(next, 3)
-            << '\n';
-    }
-    long long sum = 0;
+    board.sideToMove = WHITE;
+
+    auto moves = board.generateMovesPiece(pos);
+    print_board(board.board);
 
     for(const Move& move : moves)
     {
-        long long x = Perft(board.movePiece(move), 3);
-        Board next = board.movePiece(move); // B1C3
-        std::cout << Perft(next, 4) << "\n";
-        sum += x;
+        generateMovesForPiecesTill(board.movePiece(move), depth - 1, move.to);
     }
-    
+}
 
-    std::cout << sum << '\n';
+void generateMovesTill(Board board, int depth)
+{
+    if(depth == 0)
+        return;
+
+    auto moves = board.generateValidMoves();
+    print_board(board.board);
+
+    for(const Move& move : moves)
+    {
+        generateMovesTill(board.movePiece(move), depth - 1);
+    }
+}
+
+int main(){
+    Board board(Default_Board, WHITE, 15, NO_SQUARE, BoardUtils::toSquare(0, 4), BoardUtils::toSquare(7, 4));
+    std::cout << Perft(board, 1) << "\n";
+    std::cout << Perft(board, 2) << "\n";
+    std::cout << Perft(board, 3) << "\n";
+    std::cout << Perft(board, 4) << "\n";
+    std::cout << Perft(board, 5) << "\n";
+
+    return 0;
 }

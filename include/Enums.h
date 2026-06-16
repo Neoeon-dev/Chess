@@ -62,3 +62,4 @@ enum PieceType{
 
 extern const std::array<std::array<Pieces, 8>, 8> Default_Board;
 extern CastlingRights Default_Rights;
+extern Hashing Defaul_Hash;
