@@ -85,6 +85,8 @@ public:
 
     std::vector<Move> generateMovesPawn(const Square&, const Color&);
 
+    std::vector<Move> generateLegalMovesForSquare(int row, int col);
+
     std::vector<Move> generateValidMoves();
 
     //Helper Funtions

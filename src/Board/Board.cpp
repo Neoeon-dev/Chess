@@ -1132,6 +1132,15 @@ std::vector<Move> Board::generateMovesPiece(const Square& pos){
     return pieceMoves;
 }
 
+std::vector<Move> Board::generateLegalMovesForSquare(int row, int col){
+    std::vector<Move> Moves = generateMovesPiece(BoardUtils::toSquare(row, col));
+    std::vector<Move> ValidMoves;
+    for(int i = 0;i<Moves.size();i++){
+        if(isLegalMove(Moves[i])) ValidMoves.push_back(Moves[i]);
+    }
+    return ValidMoves;
+}
+
 std::vector<Move> Board::generateValidMoves(){
     std::vector<Move> moves;
     int file, rank;
