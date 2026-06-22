@@ -471,6 +471,11 @@ void ChessUI::drawDraggedPiece() {
 
     glm::mat4 model(1.0f);
     model = glm::translate(model, glm::vec3(x, y, 0.02f));
+    model = glm::rotate(
+        model,
+        glm::radians(180.0f),
+        glm::vec3(0.0f, 0.0f, 1.0f)
+    );
     model = glm::scale(model, glm::vec3(0.95f, 0.95f, 1.0f));
 
     glUniform1i(useTextureLoc, 1);
@@ -489,6 +494,13 @@ void ChessUI::drawPieceAtSquare(int row, int col, unsigned int tex) {
                 0.02f
         )
     );
+
+    model = glm::rotate(
+        model,
+        glm::radians(180.0f),
+        glm::vec3(0.0f, 0.0f, 1.0f)
+    );
+
     model = glm::scale(model, glm::vec3(0.95f, 0.95f, 1.0f));
 
     glBindTexture(GL_TEXTURE_2D, tex);
