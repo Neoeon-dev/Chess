@@ -10,7 +10,7 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
-#include "Board.h"
+#include "Game.h"
 #include "stb_image.h"
 
 #if !defined(ASSET_ROOT)

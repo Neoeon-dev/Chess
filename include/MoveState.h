@@ -11,11 +11,13 @@ public:
     Square oldEnpassantSquare;
     int oldHalfMove;
     Hashing oldhash;
+    Square oldPosCastlingRook;
+    Square newPosCastlingRook;
 
     //constructors declarations
 
     MoveState();
 
-    MoveState(Move, Pieces, Pieces, CastlingRights, Square, int, Hashing);
+    MoveState(Move, Pieces, Pieces, CastlingRights, Square, int, Hashing, Square, Square);
 
 };

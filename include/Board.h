@@ -127,5 +127,7 @@ namespace BoardUtils{
 
     Color oppositeColor(const Pieces&);
 
+    Pieces convert(const PieceType&, Color side);
+
     Hashing generateHash(Board board);
 }

@@ -399,6 +399,80 @@ Color BoardUtils::oppositeColor(const Pieces& piece){
     }
 }
 
+Pieces BoardUtils::convert(const PieceType& pieceType, Color side){
+    Pieces piece; 
+    switch (pieceType)
+    {
+    case PAWN:
+        if(side == WHITE){
+            piece = WPAWN;
+        }
+        else{
+            piece = BPAWN;
+        }
+        break;
+
+    case ROOK:
+        if(side == WHITE){
+            piece = WROOK;
+        }
+        else{
+            piece = BROOK;
+        }
+        break;
+    
+    case KNIGHT:
+        if(side == WHITE){
+            piece = WKNIGHT;
+        }
+        else{
+            piece = BKNIGHT;
+        }
+        break;
+    
+    case BISHOP:
+        if(side == WHITE){
+            piece = WBISHOP;
+        }
+        else{
+            piece = BBISHOP;
+        }
+        break;
+
+    case QUEEN:
+        if(side == WHITE){
+            piece = WQUEEN;
+        }
+        else{
+            piece = BQUEEN;
+        }
+        break;
+    
+    case KING:
+        if(side == WHITE){
+            piece = WKING;
+        }
+        else{
+            piece = BKING;
+        }
+        break;
+
+    case NILL:
+        if(side == WHITE){
+            piece = EMPTY;
+        }
+        else{
+            piece = EMPTY;
+        }
+        break;
+    
+    default:
+        break;
+    }
+
+    return piece;
+}
+
 //Constructors Definition
 
 Board::Board(){
