@@ -4,6 +4,23 @@
 
 Board *b = new Board();
 
+uint64_t perft(Board& board, int depth){
+    if(depth == 0)
+        return 1;
+
+    uint64_t nodes = 0;
+
+    std::vector<Move> moves = board.generateValidMoves();
+
+    for(const Move& move : moves){
+        Board newBoard = board.movePiece(move);
+
+        nodes += perft(newBoard, depth - 1);
+    }
+
+    return nodes;
+}
+
 int main(){
     // Initialize GLFW
 

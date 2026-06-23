@@ -29,7 +29,7 @@ std::vector<Square> Board::Cross(const Square& pos,const Color& side){
         }
     }
     int dr1[2], df1[2];
-    if(side == WHITE){
+    if(side == BLACK){
         dr1[0] = 1;
         dr1[1] = 1;
         df1[0] = 1;
@@ -920,6 +920,8 @@ bool Board::isLegalMove(const Move& move){
     
     if(!isValid(rank1, file1)) return false;
     if(!isValid(rank2, file2)) return false;
+
+    if(BoardUtils::whatColor(board[rank1][file1]) != sideToMove) return false;
 
     if(!BoardUtils::isChessPiece(board[rank1][file1])) return false;
     if(BoardUtils::isChessPiece(board[rank2][file2]) && BoardUtils::isSameColor(board[rank1][file1], board[rank2][file2])) return false;
