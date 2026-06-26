@@ -27,6 +27,8 @@ add_executable(
     src/Enums/Enums.cpp
     src/Game/Game.cpp
     src/UI/ChessUI.cpp
+    src/Engine/Engine.cpp
+    src/Engine/Evaluation.cpp
 )
 
 target_compile_definitions(

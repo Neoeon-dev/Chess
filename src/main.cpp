@@ -2,7 +2,7 @@
 #include <unistd.h>
 #include <string>
 
-Board *b = new Board();
+Game *game = new Game();
 
 uint64_t perft(Board& board, int depth){
     if(depth == 0)
@@ -33,7 +33,7 @@ int main(){
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    GLFWwindow* window = glfwCreateWindow(800, 800, "Triangle", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(HEIGHT, WIDTH, "Triangle", nullptr, nullptr);
     if (!window) {
         std::cerr << "Failed to create GLFW window" << std::endl;
         glfwTerminate();
@@ -50,9 +50,7 @@ int main(){
 
     ChessUI ui;
     
-    ui.init(window);
-
-    ui.setBoard(b);
+    ui.init(window, game);
 
     while(!glfwWindowShouldClose(window)){
         ui.processInput();

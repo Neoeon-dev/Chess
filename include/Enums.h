@@ -6,6 +6,7 @@
 
 using CastlingRights = u_int8_t;
 using Hashing = u_int64_t;
+using Score = int;
 
 enum Square{
     A1, B1, C1, D1, E1, F1, G1, H1,
@@ -60,6 +61,17 @@ enum PieceType{
     NILL
 };
 
+enum AppState{
+    HOME,
+    PLAYERTOPLAYER,
+    PLAYERTOAI
+};
+
+
+
 extern const std::array<std::array<Pieces, 8>, 8> Default_Board;
 extern CastlingRights Default_Rights;
 extern Hashing Defaul_Hash;
+extern Score CHECKMATE;
+extern int WIDTH;
+extern int HEIGHT;

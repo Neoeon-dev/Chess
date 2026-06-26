@@ -1,0 +1,88 @@
+#include "Engine.h"
+
+Engine::Engine(){
+    this->game = Game();
+    this->evaluate = [](const Game& game){
+        return 1;
+    };
+}
+
+Engine::Engine(Game game, std::function<Score(const Game&)> evaluate){
+    this->game = game;
+    this->evaluate = evaluate;
+}
+
+Score Engine::NegaMax(Game& board, int depth, int ply, Score alpha, Score beta){
+    if(board.board.ischeckmate()){
+        return -CHECKMATE + ply;
+    }
+
+    if(board.board.isstalemate()){
+        return 0;
+    }
+    
+    if(depth == 0){
+        return evaluate(board);
+    }
+
+    Score best = -(CHECKMATE*2);
+
+    auto moves = board.generateMoves();
+
+    for(const Move& move : moves) {
+        board.makeMove(move);
+
+        Score score =
+            -NegaMax(board, depth - 1, ply+1, -beta, -alpha);
+
+        board.undoMove();
+
+        best = std::max(best, score);
+        alpha = std::max(alpha, score);
+
+        if(alpha >= beta)
+            break; // beta cutoff
+    }
+    
+    return best;
+}
+
+Move Engine::bestMove(int depth){
+    auto moves = game.generateMoves();
+
+    if(moves.empty())
+    throw std::runtime_error("No legal moves");
+
+    Game new_game = game;
+
+    Score best = -(CHECKMATE*2);
+
+    int index = 0;
+
+    Score alpha = -(CHECKMATE*2);
+    Score beta = CHECKMATE*2;
+
+    for(int i = 0;i<moves.size();i++){
+        Score score;
+
+        new_game.makeMove(moves[i]);
+
+        score = (-NegaMax(new_game, depth-1, 1, -beta, -alpha));
+
+        if(best < score){
+            best = score;
+            index = i;
+        }
+
+        new_game.undoMove();
+    }
+
+    return moves[index];
+
+}
+
+void Game::makeAIMove(){
+    Engine engine(*this, Evaluation::evaluateNormal);
+    Move best = engine.bestMove(5);
+    makeMove(best);
+}

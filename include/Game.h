@@ -27,6 +27,9 @@ public:
     Hashing hash;
     int halfMoves;
 
+    AppState appState = HOME;
+
+
     Game();
     Game(Board, std::vector<MoveState>, Hashing, int);
 
@@ -37,4 +40,10 @@ public:
     int undoMove();
 
     std::vector<Move> generateMoves();
+
+    void setMode(AppState state);
+
+    void makePlayerMove(const Move&);
+
+    void makeAIMove();
 };

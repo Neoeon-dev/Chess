@@ -13,3 +13,8 @@ const std::array<std::array<Pieces, 8>, 8> Default_Board{{
 
 CastlingRights Default_Rights = WHITE_KINGSIDE | WHITE_QUEENSIDE | BLACK_KINGSIDE | BLACK_QUEENSIDE;
 
+Score CHECKMATE = 1000000;
+
+int HEIGHT = 800;
+int WIDTH = 800;
+

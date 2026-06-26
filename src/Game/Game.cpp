@@ -127,6 +127,7 @@ void Game::reversemove(const MoveState& moveState){
 }
 
 int Game::makeMove(const Move& move){
+    if(!board.isLegalMove(move)) return 0;
     int rank1 = move.from/8, file1 = move.from%8, rank2 = move.to/8, file2 = move.to%8;
     MoveState moveState = MoveState();
     moveState.move = move;
@@ -164,24 +165,28 @@ int Game::makeMove(const Move& move){
     else{
         halfMoves++;
     }
+    board = board.movePiece(move);
     prev_moves.push_back(moveState);
-    if(board.isLegalMove(move)){
-        board.movePiece(move);
-        return 1;
-    }
-    return 0;
+    return 1;
 }
 
 int Game::undoMove(){
+    if(prev_moves.size() == 0) return 0;
+
     MoveState prev = prev_moves[prev_moves.size() - 1];
+
     prev_moves.pop_back();
+
     int rank1 = prev.move.from/8, file1 = prev.move.from%8, rank2 = prev.move.to/8, file2 = prev.move.to%8;
+
     reversemove(prev);
+
     board.castlingRights = prev.oldcastlingRights;
     board.enPassantSquare = prev.oldEnpassantSquare;
     board.sideToMove = BoardUtils::oppositeColor(prev.MovedPiece);
     halfMoves = prev.oldHalfMove;
     hash = prev.oldhash;
+    
     return 1;
 }
 
@@ -189,4 +194,18 @@ std::vector<Move> Game::generateMoves(){
     std::vector<Move> moves;
     moves = board.generateValidMoves();
     return moves;
+}
+
+void Game::setMode(AppState state){
+    appState = state;
+}
+
+void Game::makePlayerMove(const Move& move){
+    if(appState == PLAYERTOAI){
+        makeMove(move);
+        makeAIMove();
+    }
+    else if(appState == PLAYERTOPLAYER){
+        makeMove(move);
+    }
 }
