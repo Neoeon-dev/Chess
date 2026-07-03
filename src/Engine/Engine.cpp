@@ -74,6 +74,12 @@ Move Engine::bestMove(int depth){
             index = i;
         }
 
+        alpha = std::max(alpha, best);
+
+        if(alpha >= beta){
+            break;
+        }
+
         new_game.undoMove();
     }
 
@@ -83,6 +89,6 @@ Move Engine::bestMove(int depth){
 
 void Game::makeAIMove(){
     Engine engine(*this, Evaluation::evaluateNormal);
-    Move best = engine.bestMove(5);
+    Move best = engine.bestMove(6);
     makeMove(best);
 }

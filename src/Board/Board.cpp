@@ -21,7 +21,7 @@ std::vector<Square> Board::Cross(const Square& pos,const Color& side){
             if(piece == BISHOP || piece == QUEEN){
                 attackers.push_back(BoardUtils::toSquare(new_rank, new_file));
             }
-            if(count == 1){
+            if(count == 0){
                 if(piece == KING){
                     attackers.push_back(BoardUtils::toSquare(new_rank, new_file));
                 }
@@ -72,7 +72,7 @@ std::vector<Square> Board::Plus(const Square& pos,const Color& side){
             if(piece == ROOK || piece == QUEEN){
                 attackers.push_back(BoardUtils::toSquare(new_rank, new_file));
             }
-            if(count == 1){
+            if(count == 0){
                 if(piece == KING){
                     attackers.push_back(BoardUtils::toSquare(new_rank, new_file));
                 }

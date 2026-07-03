@@ -385,9 +385,19 @@ void ChessUI::processInput() {
     aiButton    .update(mx, my, leftDown);
 
     // ── Mode-switch buttons ────────────────────────────────────
-    if (playerButton.clicked) game->setMode(PLAYERTOPLAYER);
-    if (aiButton    .clicked) game->setMode(PLAYERTOAI);
-    if (homeButton  .clicked) game->setMode(HOME);
+    if (game->appState == HOME)
+    {
+        if (playerButton.clicked)
+            game->setMode(PLAYERTOPLAYER);
+
+        if (aiButton.clicked)
+            game->setMode(PLAYERTOAI);
+    }
+    else
+    {
+        if (homeButton.clicked)
+            game->setMode(HOME);
+    }
 
     // ── Board interaction (only in game states) ────────────────
     if (game->appState == PLAYERTOPLAYER || game->appState == PLAYERTOAI) {

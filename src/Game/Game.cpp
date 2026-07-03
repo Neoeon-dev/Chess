@@ -159,7 +159,7 @@ int Game::makeMove(const Move& move){
             }
         }
     }
-    if(moveState.CapturedPiece == EMPTY){
+    if(moveState.CapturedPiece != EMPTY){
         halfMoves = 0;
     }
     else{
