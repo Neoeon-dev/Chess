@@ -1,53 +1,21 @@
-cmake_minimum_required(VERSION 3.16)
-project(ChessEngine)
+cmake_minimum_required(VERSION 3.23)
+
+project(Chess LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(OpenGL_GL_PREFERENCE GLVND)
+set(Qt6_DIR "C:/Qt/6.12.1/mingw_64/lib/cmake/Qt6")
 
-find_package(OpenGL REQUIRED)
-find_package(glfw3 REQUIRED)
+option(BUILD_QT_UI "Build Qt frontend" ON)
+option(BUILD_OPENGL_UI "Build OpenGL frontend" OFF)
 
-add_library(glad
-    ${CMAKE_SOURCE_DIR}/include/glad/src/glad.c
-)
+add_subdirectory(src/ChessEngine)
 
-target_include_directories(glad
-    PUBLIC
-    ${CMAKE_SOURCE_DIR}/include/glad/include
-)
+if(BUILD_QT_UI)
+    add_subdirectory(src/UI_Qt)
+endif()
 
-add_executable(
-    ChessEngine
-    src/main.cpp
-    src/Board/Board.cpp
-    src/Board/Move.cpp
-    src/Board/MoveState.cpp
-    src/Enums/Enums.cpp
-    src/Game/Game.cpp
-    src/UI/ChessUI.cpp
-    src/Engine/Engine.cpp
-    src/Engine/Evaluation.cpp
-)
-
-target_compile_definitions(
-    ChessEngine
-    PRIVATE
-    ASSET_ROOT="${CMAKE_SOURCE_DIR}"
-)
-
-target_include_directories(
-    ChessEngine
-    PRIVATE
-    include
-    glad/include
-)
-
-target_link_libraries(
-    ChessEngine
-    PRIVATE
-    glad
-    glfw
-    OpenGL::OpenGL
-)
+if(BUILD_OPENGL_UI)
+    add_subdirectory(src/UI)
+endif()

@@ -2,10 +2,11 @@
 
 #include <iostream>
 #include <array>
+#include <cstdint>
 
 
-using CastlingRights = u_int8_t;
-using Hashing = u_int64_t;
+using CastlingRights = std::uint8_t;
+using Hashing = std::uint64_t;
 using Score = int;
 
 enum Square{
