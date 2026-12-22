@@ -95,9 +95,18 @@ jobs:
                 host: 'windows'
                 target: 'desktop'
                 arch: 'win64_mingw'
-                tools: 'tools_mingw90,qt.tools.win64_mingw1310_64'
+                tools: 'tools_mingw1310'
                 add-tools-to-path: true
+                setup-python: false
                 cache: true
+
+            - name: Inspect Arion's weapon
+              run: |
+                    gcc --version
+                    g++ --version
+                    (Get-Command g++).Source
+                    qmake --version
+                    ninja --version
 
 
             - name: download the engine
