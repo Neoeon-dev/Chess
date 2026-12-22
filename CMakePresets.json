@@ -56,6 +56,11 @@
                 "CMAKE_C_COMPILER": "$env{CC_PATH}",
                 "CMAKE_CXX_COMPILER": "$env{CXX_PATH}",
                 "CMAKE_MAKE_PROGRAM": "$env{NINJA_PATH}"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
             }
             
         }
