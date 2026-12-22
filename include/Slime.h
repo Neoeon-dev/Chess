@@ -166,10 +166,10 @@ public:
                 try {
                     Engine engine(
                         boardCopy,
-                        Evaluation::evaluateNormal
+                        Evaluation::evaluatePieceSquareTables
                     );
 
-                    return engine.bestMove(5);
+                    return engine.bestMove(3);
                 }
                 catch (const std::exception& e) {
                     std::cerr << "AI ERROR: "
