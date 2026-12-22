@@ -1,0 +1,31 @@
+name: Chess Game Build
+
+on:
+    push: 
+        branches:
+            - main
+    workflow_dispatch:
+
+jobs: 
+    linux_launcher:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - name: test if the runner is alive
+              run: echo "Hello world"
+            - name: download the engine
+              uses: actions/checkout@v7
+            - name: Tools check
+              run: |
+                  cmake --version
+                  gcc --version
+                  g++ --version
+            - name: Engine skeleton check
+              run: ls
+
+    
+    windows_launcher: 
+        runs-on: windows-latest
+
+    macos_launcher:
+        runs-on: macos-latest
