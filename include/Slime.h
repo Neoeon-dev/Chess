@@ -173,4 +173,11 @@ public:
         return thinking;
     }
 
+    Q_INVOKABLE void resetGame() {
+        game = Game();
+        aiWatcher.cancel();
+        thinking = false;
+        emit boardChanged(this->getBoardState());
+    }
+
 };

@@ -133,8 +133,8 @@ Controls.ApplicationWindow {
                             text: "New Game"
 
                             onClicked: {
-                                board.pieces = "05070911130907050303030303030303000000000000000000000000000000000000000000000000000000000000000002020202020202020406081012080604"
-                                console.log(backend.add(5, 10))
+                                backend.resetGame()
+                                console.log("Reseting the game. Started new game")
                             }
                         }
                     }

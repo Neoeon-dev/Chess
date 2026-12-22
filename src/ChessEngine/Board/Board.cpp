@@ -1011,10 +1011,12 @@ bool Board::isLegalMove(const Move& move){
     switch (BoardUtils::what_piece(board[rank1][file1]))
     {
     case ROOK:
+        std::cout << "Illegal Rook Move" << "\n";
         if(!Board::isLegalMoveRook(move)) return false;
         break;
     
     case BISHOP:
+        std::cout << "Illegal Rook Move" << "\n";
         if(!Board::isLegalMoveBishop(move)) return false;
         break;
     

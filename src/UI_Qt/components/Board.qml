@@ -13,6 +13,7 @@ Rectangle {
     property int fromRow : -1
     property int fromCol : -1
     property int promotion: 0
+    property string prevPiece: ""
 
     id: board
 
@@ -78,23 +79,39 @@ Rectangle {
                     }
                 }
 
+                function isSameType(piece1 : string) : bool{
+                    if (piece1.slice(0, 1) === piece.slice(0, 1)) {
+                        return true
+                    }
+                    return false
+                }
+
                 enabled: !backend.isThinking
 
                 onClicked: {
                     const row = Math.floor(index/8)
                     const col = index%8
                     console.log("row: " + row + " col: " + col + "\n")
-                    if (!board.firstClicked) {
+                    if (!board.firstClicked && piece !== "") {
                         board.fromRow = row
                         board.fromCol = col
                         board.firstClicked = true
+                        board.prevPiece = piece
                     } else {
                         let from = board.fromRow * 8 + board.fromCol
                         let to = row * 8 + col
 
-                        backend.moveStuff(from, to, board.promotion, true)
+                        if((from !== to) && !isSameType(board.prevPiece)){
+                            prevPiece = ""
+                            backend.moveStuff(from, to, board.promotion, true)
 
-                        board.firstClicked = false
+                            board.firstClicked = false
+                        }
+                        else{
+                            prevPiece = piece
+                            board.fromCol = col
+                            board.fromRow = row
+                        }
                     }
                 }
             }
