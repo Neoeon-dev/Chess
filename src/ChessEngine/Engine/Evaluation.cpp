@@ -1,22 +1,15 @@
 #include "Evaluation.h"
 
-Score Evaluation::PieceScore[15] =
-{
-    0,      // EMPTY
-
-    0,0,    // Kings
-
-    100,100,// Pawns
-
-    320,320,// Knights
-
-    330,330,// Bishops
-
-    500,500,// Rooks
-
-    900,900,// Queens
-
-    0,0
+Score Evaluation::PieceScore[15] = {
+    0,         // EMPTY
+    0,         // OCCUPIED
+    100, 100,  // Pawns
+    500, 500,  // Rooks
+    320, 320,  // Knights
+    330, 330,  // Bishops
+    900, 900,  // Queens
+    0, 0,      // Kings
+    0          // OCCUPIEDPIECE
 };
 
 Score Evaluation::evaluateNormal(const Game& game)

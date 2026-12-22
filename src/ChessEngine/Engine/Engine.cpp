@@ -12,79 +12,96 @@ Engine::Engine(Game game, std::function<Score(const Game&)> evaluate){
     this->evaluate = evaluate;
 }
 
-Score Engine::NegaMax(Game& board, int depth, int ply, Score alpha, Score beta){
-    if(board.board.ischeckmate()){
+Score Engine::NegaMax(Game& board, int depth, int ply,
+                     Score alpha, Score beta)
+{
+    if (board.board.ischeckmate())
         return -CHECKMATE + ply;
-    }
 
-    if(board.board.isstalemate()){
+    if (board.board.isstalemate())
         return 0;
-    }
-    
-    if(depth == 0){
-        return evaluate(board);
-    }
 
-    Score best = -(CHECKMATE*2);
+    if (depth <= 0)
+        return evaluate(board);
+
+    Score best = -(CHECKMATE * 2);
 
     auto moves = board.generateMoves();
 
-    for(const Move& move : moves) {
-        board.makeMove(move);
+    Color expectedSide = board.board.sideToMove;
 
-        Score score =
-            -NegaMax(board, depth - 1, ply+1, -beta, -alpha);
+    for (const Move& move : moves) {
 
-        board.undoMove();
+        if (!board.makeMove(move))
+            throw std::logic_error("Illegal move in NegaMax");
+
+        Score score = -NegaMax(
+            board, depth - 1, ply + 1, -beta, -alpha
+        );
+
+        if (!board.undoMove())
+            throw std::logic_error("Undo failed in NegaMax");
+
+        if (board.board.sideToMove != expectedSide)
+            throw std::logic_error("Turn corrupted after undo");
 
         best = std::max(best, score);
         alpha = std::max(alpha, score);
 
-        if(alpha >= beta)
-            break; // beta cutoff
+        if (alpha >= beta)
+            break;
     }
-    
+
     return best;
 }
 
-Move Engine::bestMove(int depth){
+Move Engine::bestMove(int depth)
+{
+    if (depth < 1)
+        throw std::invalid_argument("Depth must be positive");
+
     auto moves = game.generateMoves();
 
-    if(moves.empty())
-    throw std::runtime_error("No legal moves");
+    if (moves.empty())
+        throw std::runtime_error("No legal moves");
 
     Game new_game = game;
 
-    Score best = -(CHECKMATE*2);
+    Score best = -(CHECKMATE * 2);
+    Score alpha = -(CHECKMATE * 2);
+    Score beta = CHECKMATE * 2;
 
     int index = 0;
 
-    Score alpha = -(CHECKMATE*2);
-    Score beta = CHECKMATE*2;
+    Color expectedSide = new_game.board.sideToMove;
 
-    for(int i = 0;i<moves.size();i++){
-        Score score;
+    for (int i = 0; i < moves.size(); i++) {
 
-        new_game.makeMove(moves[i]);
+        if (!new_game.makeMove(moves[i]))
+            throw std::logic_error("Illegal move in bestMove");
 
-        score = (-NegaMax(new_game, depth-1, 1, -beta, -alpha));
+        Score score = -NegaMax(
+            new_game, depth - 1, 1, -beta, -alpha
+        );
 
-        if(best < score){
+        if (!new_game.undoMove())
+            throw std::logic_error("Undo failed in bestMove");
+
+        if (new_game.board.sideToMove != expectedSide)
+            throw std::logic_error("Turn corrupted after undo");
+
+        if (score > best) {
             best = score;
             index = i;
         }
 
         alpha = std::max(alpha, best);
 
-        if(alpha >= beta){
+        if (alpha >= beta)
             break;
-        }
-
-        new_game.undoMove();
     }
 
     return moves[index];
-
 }
 
 void Game::makeAIMove(){
