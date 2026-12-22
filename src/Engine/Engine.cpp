@@ -30,7 +30,9 @@ Score Engine::NegaMax(Game& board, int depth, int ply, Score alpha, Score beta){
     auto moves = board.generateMoves();
 
     for(const Move& move : moves) {
-        board.makeMove(move);
+        if (!board.makeMove(move)) {
+            throw std::logic_error("Generated move is illegal");
+        }
 
         Score score =
             -NegaMax(board, depth - 1, ply+1, -beta, -alpha);
@@ -65,7 +67,9 @@ Move Engine::bestMove(int depth){
     for(int i = 0;i<moves.size();i++){
         Score score;
 
-        new_game.makeMove(moves[i]);
+        if (!new_game.makeMove(move)) {
+            throw std::logic_error("Generated move is illegal");
+        }
 
         score = (-NegaMax(new_game, depth-1, 1, -beta, -alpha));
 

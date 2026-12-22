@@ -183,7 +183,7 @@ int Game::undoMove(){
 
     board.castlingRights = prev.oldcastlingRights;
     board.enPassantSquare = prev.oldEnpassantSquare;
-    board.sideToMove = BoardUtils::oppositeColor(prev.MovedPiece);
+    board.sideToMove = BoardUtils::whatColor(prev.MovedPiece);
     halfMoves = prev.oldHalfMove;
     hash = prev.oldhash;
     
