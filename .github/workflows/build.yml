@@ -75,8 +75,10 @@ jobs:
               run: echo "From the world of dead computers, I, Arion, the all rounder rises to serve you, my master"
             - name: Scout the battlefield
               run: |
-                python -m pip install aqtinstall
-                python -m aqt list-qt windows desktop tools_mingw90
+                    python -m pip install aqtinstall
+                    python -m aqt version
+                    python -m aqt list-tool --help
+                    python -m aqt list-tool windows desktop
             - name: Inspect available weapons
               run: |
                   python -m aqt list-qt windows desktop --arch 6.12.1
