@@ -73,6 +73,11 @@ jobs:
         steps:
             - name: Arise
               run: echo "From the world of dead computers, I, Arion, the all rounder rises to serve you, my master"
+            - name: Setup Python
+              uses: actions/setup-python@v5
+              with:
+                python-version: '3.12'
+
             - name: Scout the battlefield
               run: |
                     python -m pip install aqtinstall
@@ -90,7 +95,7 @@ jobs:
                 host: 'windows'
                 target: 'desktop'
                 arch: 'win64_mingw'
-                tools: 'tools_mingw90,qt.tools.win64_mingw1310'
+                tools: 'tools_mingw90,qt.tools.win64_mingw1310_64'
                 add-tools-to-path: true
                 cache: true
 
