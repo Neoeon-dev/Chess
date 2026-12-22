@@ -1,171 +1,151 @@
 name: Chess Release
 
 on:
-    push:
-        tags:
-            - v*
-    workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release tag (for example v1.0.0)
+        required: true
+        default: v1.0.0
+        type: string
 
 permissions:
-    contents: write
-    
-jobs: 
-    linux_launcher:
-        runs-on: ubuntu-latest
-        timeout-minutes: 10
-        steps:
-            - name: test if the runner is alive
-              run: echo "Hello world"
-            - name: download the engine
-              uses: actions/checkout@v7
-            - name: Tools install
-              run: |
-                  sudo apt update
-                  sudo apt install build-essential libgl1-mesa-dev qt6-base-dev qmake6
-                  sudo apt install -y qt6-base-dev qt6-declarative-dev
-            - name: Tools check
-              run: |
-                  cmake --version
-                  gcc --version
-                  g++ --version
-                  qmake6 --version
-                  command -v qmake6
-                  qmake6 -query
-                  qmake6 -query QT_INSTALL_PREFIX
-                  pkg-config --exists Qt6Quick
-                  
-                  
-            - name: configure project to support the new workspace
-              run: |
-                  QT_PATH=$(qmake6 -query QT_INSTALL_PREFIX)
-                  QT_BIN=$(qmake6 -query QT_INSTALL_BINS)
+  contents: write
 
-                  CC_PATH=$(command -v gcc)
-                  CXX_PATH=$(command -v g++)
-                  NINJA_PATH=$(command -v ninja)
-            
-            - name: Build Executable
-              run: |
-                  if cmake --preset Qt_UI_linux; then
-                        echo "Configuration successful"
-                  else
-                        echo "Configuration failed"
-                        exit 1
-                  fi
-                  if cmake --build --preset Qt_UI_linux; then
-                        echo "Build successful"
-                  else
-                        echo "Build failed"
-                        exit 1
-                  fi
-            - name: Engine skeleton check
-              run: ls
-            - name: Publish Release
-              env:
-                GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: |
-                gh release create "$GITHUB_REF_NAME" \
-                    build/Qt_UI_linux/src/UI_Qt/chess_ui \
-                    --generate-notes
-    windows_launcher:
-        runs-on: windows-latest
-        timeout-minutes: 10
-        steps:
-            - name: Arise
-              run: echo "From the world of dead computers, I, Arion, the all rounder rises to serve you, my master"
-            - name: Setup Python
-              uses: actions/setup-python@v5
-              with:
-                python-version: '3.12'
+concurrency:
+  group: chess-release-${{ inputs.version || github.ref_name }}
+  cancel-in-progress: false
 
-            - name: Scout the battlefield
-              run: |
-                    python -m pip install aqtinstall
-                    python -m aqt version
-                    python -m aqt list-tool --help
-                    python -m aqt list-tool windows desktop
-            - name: Inspect available weapons
-              run: |
-                  python -m aqt list-qt windows desktop --arch 6.12.1
-                  python -m aqt list-tool windows desktop tools_mingw
-            - name: Install Qt
-              uses: jurplel/install-qt-action@v4
-              with:
-                version: '6.8.3'
-                host: 'windows'
-                target: 'desktop'
-                arch: 'win64_mingw'
-                tools: 'tools_mingw1310'
-                add-tools-to-path: true
-                setup-python: false
-                cache: true
+jobs:
+  linux_launcher:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      RELEASE_TAG: ${{ inputs.version || github.ref_name }}
+      RUNTIME_PACKAGES: >-
+        qml6-module-qtqml qml6-module-qtqml-models
+        qml6-module-qtqml-workerscript qml6-module-qtquick
+        qml6-module-qtquick-controls qml6-module-qtquick-layouts
+        qml6-module-qtquick-templates qml6-module-qtquick-window
+        qt6-qpa-plugins qt6-svg-plugins
+    steps:
+      - name: Orion rises
+        run: echo "Orion shall deliver the chess engine."
 
-            - name: Inspect Arion's weapon
-              run: |
-                    gcc --version
-                    g++ --version
-                    (Get-Command g++).Source
-                    qmake --version
-                    ninja --version
+      - name: Checkout engine
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
+      - name: Select release source
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a tag like v1.0.0"
+            exit 1
+          fi
+          if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
+            git checkout --detach "refs/tags/$RELEASE_TAG"
+          elif [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            echo "Release tag not found"
+            exit 1
+          fi
+          echo "RELEASE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "PACKAGE_VERSION=${RELEASE_TAG#v}" >> "$GITHUB_ENV"
 
-            - name: download the engine
-              uses: actions/checkout@v4
+      - name: Install build and runtime tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libgl1-mesa-dev qt6-base-dev \
+            qt6-declarative-dev qmake6 ninja-build dpkg-dev $RUNTIME_PACKAGES
 
-            - name: Tools check
-              run: |
-                  cmake --version
-                  gcc --version
-                  g++ --version
-                  qmake --version
-                  Get-Command qmake
-                  (Get-Command g++).Source
-                  qmake -query
-                  qmake -query QT_INSTALL_PREFIX
-                  echo $env:QT_ROOT_DIR
-                  echo "First blood"
+      - name: Configure environment
+        run: |
+          echo "QT_PATH=$(qmake6 -query QT_INSTALL_PREFIX)" >> "$GITHUB_ENV"
+          echo "QT_BIN=$(qmake6 -query QT_INSTALL_BINS)" >> "$GITHUB_ENV"
+          echo "CC_PATH=$(command -v gcc)" >> "$GITHUB_ENV"
+          echo "CXX_PATH=$(command -v g++)" >> "$GITHUB_ENV"
+          echo "NINJA_PATH=$(command -v ninja)" >> "$GITHUB_ENV"
 
-            - name: Configure terminal
-              run: |
-                  $env:QT_PATH = (qmake -query QT_INSTALL_PREFIX)
-                  $env:QT_BIN = (qmake -query QT_INSTALL_BINS)
+      - name: Build optimized executable
+        run: |
+          cmake --preset Qt_UI_linux -DCMAKE_BUILD_TYPE=Release
+          cmake --build --preset Qt_UI_linux --parallel 2
 
-                  $env:CC_PATH = (Get-Command gcc).Source
-                  $env:CXX_PATH = (Get-Command g++).Source
-                  $env:NINJA_PATH = (Get-Command ninja).Source
-                  "QT_PATH=$env:QT_PATH" >> $env:GITHUB_ENV
-                  "QT_BIN=$env:QT_BIN" >> $env:GITHUB_ENV
-                  "CC_PATH=$env:CC_PATH" >> $env:GITHUB_ENV
-                  "CXX_PATH=$env:CXX_PATH" >> $env:GITHUB_ENV
-                  "NINJA_PATH=$env:NINJA_PATH" >> $env:GITHUB_ENV
-                  echo "I Arion accumulating the power of shell and becoming the sword saint"
-            - name: test run
-              run: |
-                  cmake --preset Qt_UI_windows
-                  if ($LASTEXITCODE -eq 0){
-                        echo "Configuration successful"
-                    }
-                  else{
-                        echo "Configuration failed"
-                        exit 1
-                    }
-                  cmake --build --preset Qt_UI_windows
-                  if ($LASTEXITCODE -eq 0) {
-                        echo "Build successful"
-                        }
-                  else{
-                        echo "Build failed"
-                        exit 1
-                        }
-                  echo "level-1 boss defeated"
-            - name: skeleton check
-              run: |
-                  ls
-                  echo "Arsenel"
-            - name: Publish Release
-              env:
-                GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: |
-                gh release create "$GITHUB_REF_NAME" \
-                    build/Qt_UI_linux/src/UI_Qt/chess_ui \
-                    --generate-notes
+      - name: Verify QML application starts
+        run: |
+          set +e
+          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software timeout 8s \
+            build/Qt_UI_linux/src/UI_Qt/chess_ui > startup.log 2>&1
+          result=$?
+          set -e
+          cat startup.log
+          test "$result" -eq 124
+          grep -q 'Root objects: 1' startup.log
+          ! grep -q 'Failed to load Main.qml' startup.log
+
+      - name: Package Ubuntu installer
+        run: |
+          set -euo pipefail
+          binary="$PWD/build/Qt_UI_linux/src/UI_Qt/chess_ui"
+          stage="$RUNNER_TEMP/chess-package"
+          mkdir -p "$stage/DEBIAN" "$stage/usr/bin" "$stage/usr/share/applications"
+          install -m 755 "$binary" "$stage/usr/bin/chess_ui"
+          cat > "$stage/usr/share/applications/chess-engine.desktop" <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=Chess Engine
+          Exec=chess_ui
+          Icon=applications-games
+          Terminal=false
+          Categories=Game;BoardGame;
+          EOF
+          # Detect the executable's actual shared-library requirements.
+          scratch=$(mktemp -d)
+          mkdir -p "$scratch/debian"
+          printf 'Source: chess-engine\n\nPackage: chess-engine\nArchitecture: any\nDescription: Chess engine\n' > "$scratch/debian/control"
+          libs=$(cd "$scratch" && dpkg-shlibdeps -O -e"$binary" | sed -n 's/^shlibs:Depends=//p')
+          test -n "$libs"
+          runtime=$(echo "$RUNTIME_PACKAGES" | xargs | sed 's/ /, /g')
+          arch=$(dpkg --print-architecture)
+          cat > "$stage/DEBIAN/control" <<EOF
+          Package: chess-engine
+          Version: $PACKAGE_VERSION
+          Architecture: $arch
+          Maintainer: Neoeon-dev <259268498+Neoeon-dev@users.noreply.github.com>
+          Section: games
+          Priority: optional
+          Depends: $libs, $runtime
+          Description: Chess engine with a Qt Quick graphical interface
+          EOF
+          mkdir -p dist
+          dpkg-deb --root-owner-group --build "$stage" "dist/chess-engine_${PACKAGE_VERSION}_ubuntu26.04_${arch}.deb"
+          (cd dist && sha256sum *.deb > SHA256SUMS.txt)
+          dpkg-deb --info dist/*.deb
+
+      - name: Upload downloadable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-linux-ubuntu26.04
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist/*.deb dist/SHA256SUMS.txt
+          else
+            gh release create "$RELEASE_TAG" dist/*.deb dist/SHA256SUMS.txt \
+              --target "$RELEASE_COMMIT" \
+              --title "Chess $RELEASE_TAG" \
+              --generate-notes \
+              --notes "Linux build for Ubuntu 26.04 (amd64). Install the downloaded .deb with sudo apt install ./chess-engine_*.deb. Launch Chess Engine from your applications menu or run chess_ui. Qt dependencies are installed by APT."
+          fi
+
+  # The Windows build remains in build.yml. Add its release packaging separately.
