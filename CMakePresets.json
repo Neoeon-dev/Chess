@@ -41,7 +41,7 @@
             }
         },
         {
-            "name" : "Qt_UI",
+            "name" : "Qt_UI_windows",
             "displayName": "Qt MinGW Debug",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/build/${presetName}",
@@ -68,6 +68,10 @@
         {
             "name": "Qt_UI_linux",
             "configurePreset": "Qt_UI_linux"
+        },
+        {
+            "name": "Qt_UI_windows",
+            "configurePreset": "Qt_UI_windows"
         }
     ]
 }
