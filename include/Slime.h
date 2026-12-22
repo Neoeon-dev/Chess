@@ -122,14 +122,16 @@ public:
                 isEnpassant = true;
             }
         }
-        else if(game.board.board[fromRow][fromCol] == BKING){
-            if(fromRow == 7 && toRow == 7 && fromCol == 4 && (toCol == 6 || toCol == 1)){
+        else if(game.board.board[fromRow][fromCol] == WKING){
+            if(fromRow == 7 && toRow == 7 && fromCol == 4 && (toCol == 6 || toCol == 2)){
                 isCastle = true;
+                std::cout << "Castle move detected for White King from " << from << " to " << to << std::endl;
             }
         }
-        else if(game.board.board[fromRow][fromCol] == WKING){
-            if(fromRow == 0 && toRow == 0 && fromCol == 4 && (toCol == 6 || toCol == 1)){
+        else if(game.board.board[fromRow][fromCol] == BKING){
+            if(fromRow == 0 && toRow == 0 && fromCol == 4 && (toCol == 6 || toCol == 2)){
                 isCastle = true;
+                std::cout << "Castle move detected for White King from " << from << " to " << to << std::endl;
             }
         }
         Move move(from_sq, to_sq, promotion, isEnpassant, isCastle);
