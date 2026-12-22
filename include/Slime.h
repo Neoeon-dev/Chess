@@ -134,8 +134,11 @@ public:
         }
         Move move(from_sq, to_sq, promotion, isEnpassant, isCastle);
 
-        if (!game.board.isLegalMove(move))
+        if (!game.board.isLegalMove(move)) {
+            std::cout << "Illegal move attempted: " << from << " to " << to << std::endl;
+            std::cout << "Board state: " << getBoardState().toStdString() << std::endl;
             return;
+        }
         
         game.makeMove(move);
 

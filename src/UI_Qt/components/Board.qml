@@ -12,6 +12,7 @@ Rectangle {
     property bool firstClicked : false
     property int fromRow : -1
     property int fromCol : -1
+    property int promotion: 0
 
     id: board
 
@@ -80,7 +81,9 @@ Rectangle {
                 enabled: !backend.isThinking
 
                 onClicked: {
-                    console.log("row: " + index/8 + " col: " + index%8 + "\n")
+                    const row = Math.floor(index/8)
+                    const col = index%8
+                    console.log("row: " + row + " col: " + col + "\n")
                     if (!board.firstClicked) {
                         board.fromRow = row
                         board.fromCol = col
@@ -89,7 +92,7 @@ Rectangle {
                         let from = board.fromRow * 8 + board.fromCol
                         let to = row * 8 + col
 
-                        backend.moveStuff(from, to, 0, true)
+                        backend.moveStuff(from, to, board.promotion, true)
 
                         board.firstClicked = false
                     }

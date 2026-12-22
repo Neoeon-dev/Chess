@@ -15,6 +15,9 @@ Controls.ApplicationWindow {
         width: parent.width
         height: parent.height
         color: Theme.background
+        property int promotion : 6
+        id: total
+
         
 
         ColumnLayout {
@@ -54,6 +57,8 @@ Controls.ApplicationWindow {
                     width_: outer.height*3/4
                     height_: outer.height*3/4
                     id: board
+                    promotion : total.promotion
+
                 }
 
                 ColumnLayout {
@@ -65,6 +70,55 @@ Controls.ApplicationWindow {
                         font.family: "Montserrat"
                         font.pixelSize: 20
                         font.weight: Font.Medium
+                        Layout.preferredWidth : 200
+                        Layout.preferredHeight : 60
+                        
+                    }  
+                        RowLayout{
+                            Layout.preferredWidth : 200
+                            Layout.preferredHeight : 60
+                            Button {
+                                width: 40
+                                height: 60
+                                
+                                text : "queen"
+                                onClicked: {
+                                    total.promotion = 4
+                                }
+                            }
+                            Button {
+                                width: 40
+                                height: 60
+                                
+                                text : "knight"
+                                onClicked: {
+                                    total.promotion = 2
+                                }
+                            }
+                            Button {
+                                width: 40
+                                height: 60
+                                text : "bishop"
+                                onClicked: {
+                                    total.promotion = 3
+                                }
+                            }
+                            Button {
+                                width: 40
+                                height: 60
+                                text : "rook"
+                                onClicked: {
+                                    total.promotion = 1
+                                }
+                            }
+                            Button {
+                                width: 40
+                                height: 60
+                                text : "nill"
+                                onClicked: {
+                                    total.promotion = 6
+                                }
+                            }
                     }
                     Rectangle {
                         Layout.fillWidth : true
