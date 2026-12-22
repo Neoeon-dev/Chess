@@ -1004,15 +1004,19 @@ bool Board::isLegalMove(const Move& move){
     if(move.isEnPassant && !isLegalEnPassant(move)) return false; 
     if(move.promotion != NILL && !isLegalPromotion(move)) return false;
 
+    if(BoardUtils::what_piece(board[rank1][file1]) == PAWN && move.promotion == NILL && (rank2 == 0 || rank2 == 7)) return false;
+
     Board new_board = movePiece(move);
 
     switch (BoardUtils::what_piece(board[rank1][file1]))
     {
     case ROOK:
+        std::cout << "Illegal Rook Move" << "\n";
         if(!Board::isLegalMoveRook(move)) return false;
         break;
     
     case BISHOP:
+        std::cout << "Illegal Rook Move" << "\n";
         if(!Board::isLegalMoveBishop(move)) return false;
         break;
     

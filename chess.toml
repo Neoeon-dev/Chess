@@ -1,0 +1,7 @@
+[ui]
+interface = "qt"
+
+[ai]
+model = "Base"
+type = "Minimax"
+evaluation_metric = "naive score calculation"

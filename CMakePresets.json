@@ -1,0 +1,29 @@
+{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name" : "Qt_UI",
+            "displayName": "Qt MinGW Debug",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/Qt_UI",
+            "environment": {
+                "PATH": "C:/Qt/6.12.1/mingw_64/bin;$penv{PATH}"
+            },
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "BUILD_QT_UI": "ON",
+                "BUILD_OPENGL_UI": "OFF",
+                "CMAKE_PREFIX_PATH": "C:/Qt/6.12.1/mingw_64",
+                "CMAKE_C_COMPILER": "C:/Qt/Tools/mingw1510_64/bin/gcc.exe",
+                "CMAKE_CXX_COMPILER": "C:/Qt/Tools/mingw1510_64/bin/g++.exe",
+                "CMAKE_MAKE_PROGRAM": "C:/Qt/Tools/Ninja/ninja.exe"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "Qt_UI",
+            "configurePreset": "Qt_UI"
+        }
+    ]
+}

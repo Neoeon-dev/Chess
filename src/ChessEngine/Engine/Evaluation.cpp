@@ -41,5 +41,5 @@ Score Evaluation::evaluateNormal(const Game& game)
         }
     }
 
-    return (game.board.sideToMove == WHITE) ? score : -score;
+    return (game.board.sideToMove == WHITE) ? -score : score;
 }
