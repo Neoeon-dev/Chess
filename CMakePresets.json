@@ -5,7 +5,7 @@
             "name" : "Qt_UI",
             "displayName": "Qt MinGW Debug",
             "generator": "Ninja",
-            "binaryDir": "${sourceDir}/build/Qt_UI",
+            "binaryDir": "${sourceDir}/build/${presetName}",
             "environment": {
                 "PATH": "C:/Qt/6.12.1/mingw_64/bin;$penv{PATH}"
             },
@@ -18,12 +18,56 @@
                 "CMAKE_CXX_COMPILER": "C:/Qt/Tools/mingw1510_64/bin/g++.exe",
                 "CMAKE_MAKE_PROGRAM": "C:/Qt/Tools/Ninja/ninja.exe"
             }
+            
+        },
+        {
+            "name" : "Qt_UI_linux",
+            "displayName": "Qt GCC Linux Debug",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "BUILD_QT_UI": "ON",
+                "BUILD_OPENGL_UI": "OFF",
+                "CMAKE_PREFIX_PATH": "$env{QT_PATH}",
+                "CMAKE_C_COMPILER": "$env{CC_PATH}",
+                "CMAKE_CXX_COMPILER": "$env{CXX_PATH}",
+                "CMAKE_MAKE_PROGRAM": "$env{NINJA_PATH}"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            }
+        },
+        {
+            "name" : "Qt_UI",
+            "displayName": "Qt MinGW Debug",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "environment": {
+                "PATH": "$env{QT_BIN};$penv{PATH}"
+            },
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "BUILD_QT_UI": "ON",
+                "BUILD_OPENGL_UI": "OFF",
+                "CMAKE_PREFIX_PATH": "$env{QT_PATH}",
+                "CMAKE_C_COMPILER": "$env{CC_PATH}",
+                "CMAKE_CXX_COMPILER": "$env{CXX_PATH}",
+                "CMAKE_MAKE_PROGRAM": "$env{NINJA_PATH}"
+            }
+            
         }
     ],
     "buildPresets": [
         {
             "name": "Qt_UI",
             "configurePreset": "Qt_UI"
+        },
+        {
+            "name": "Qt_UI_linux",
+            "configurePreset": "Qt_UI_linux"
         }
     ]
 }

@@ -4,6 +4,9 @@ on:
     push: 
         branches:
             - main
+    pull_request:
+        branches:
+            - main
     workflow_dispatch:
 
 jobs: 
@@ -12,13 +15,126 @@ jobs:
         timeout-minutes: 10
         steps:
             - name: test if the runner is alive
-              run: echo "Hello world"
+              run: echo "From the world of dead computer, I, Orion, the best knight rises to serve you master"
             - name: download the engine
               uses: actions/checkout@v7
+            - name: Tools install
+              run: |
+                  sudo apt update
+                  sudo apt install -y build-essential libgl1-mesa-dev qt6-base-dev qmake6
+                  sudo apt install -y qt6-base-dev qt6-declarative-dev ninja-build
             - name: Tools check
               run: |
                   cmake --version
                   gcc --version
                   g++ --version
+                  qmake6 --version
+                  command -v qmake6
+                  qmake6 -query
+                  qmake6 -query QT_INSTALL_PREFIX
+                  pkg-config --exists Qt6Quick
+                  
+                  
+            - name: configure project to support the new workspace
+              run: |
+                  QT_PATH=$(qmake6 -query QT_INSTALL_PREFIX)
+                  QT_BIN=$(qmake6 -query QT_INSTALL_BINS)
+
+                  CC_PATH=$(command -v gcc)
+                  CXX_PATH=$(command -v g++)
+                  NINJA_PATH=$(command -v ninja)
+                  echo "QT_PATH=$QT_PATH" >> "$GITHUB_ENV"
+                  echo "QT_BIN=$QT_BIN" >> "$GITHUB_ENV"
+                  echo "CC_PATH=$CC_PATH" >> "$GITHUB_ENV"
+                  echo "CXX_PATH=$CXX_PATH" >> "$GITHUB_ENV"
+                  echo "NINJA_PATH=$NINJA_PATH" >> "$GITHUB_ENV"
+                  
+            - name: test run
+              run: |
+                  if cmake --preset Qt_UI_linux; then
+                        echo "Configuration successful"
+                  else
+                        echo "Configuration failed"
+                        exit 1
+                  fi
+                  if cmake --build --preset Qt_UI_linux; then
+                        echo "Build successful"
+                  else
+                        echo "Build failed"
+                        exit 1
+                  fi
+                  
             - name: Engine skeleton check
               run: ls
+
+    windows_launcher:
+        runs-on: windows-latest
+        timeout-minutes: 10
+        steps:
+            - name: Arise
+              run: echo "From the world of dead computers, I, Arion, the all rounder rises to serve you, my master"
+            - name: Install Qt
+              uses: jurplel/install-qt-action@v4
+              with:
+                version: '6.12.1'
+                host: 'windows'
+                target: 'desktop'
+                arch: 'win64_mingw'
+                tools: 'tools_mingw,qt.tools.win64_mingw810'
+                add-tools-to-path: true
+
+
+            - name: download the engine
+              uses: actions/checkout@v4
+
+            - name: Tools check
+              run: |
+                  cmake --version
+                  gcc --version
+                  g++ --version
+                  qmake --version
+                  Get-Command qmake
+                  (Get-Command g++).Source
+                  qmake -query
+                  qmake -query QT_INSTALL_PREFIX
+                  echo $env:QT_ROOT_DIR
+                  echo "First blood"
+
+            - name: Configure terminal
+              run: |
+                  $env:QT_PATH = (qmake -query QT_INSTALL_PREFIX)
+                  $env:QT_BIN = (qmake -query QT_INSTALL_BINS)
+
+                  $env:CC_PATH = (Get-Command gcc).Source
+                  $env:CXX_PATH = (Get-Command g++).Source
+                  $env:NINJA_PATH = (Get-Command ninja).Source
+                  "QT_PATH=$env:QT_PATH" >> $env:GITHUB_ENV
+                  "QT_BIN=$env:QT_BIN" >> $env:GITHUB_ENV
+                  "CC_PATH=$env:CC_PATH" >> $env:GITHUB_ENV
+                  "CXX_PATH=$env:CXX_PATH" >> $env:GITHUB_ENV
+                  "NINJA_PATH=$env:NINJA_PATH" >> $env:GITHUB_ENV
+                  echo "I Arion accumulating the power of shell and becoming the sword saint"
+            - name: test run
+              run: |
+                  cmake --preset Qt_UI_windows
+                  if ($LASTEXITCODE -eq 0){
+                        echo "Configuration successful"
+                    }
+                  else{
+                        echo "Configuration failed"
+                        exit 1
+                    }
+                  cmake --build --preset Qt_UI_windows
+                  if ($LASTEXITCODE -eq 0) {
+                        echo "Build successful"
+                        }
+                  else{
+                        echo "Build failed"
+                        exit 1
+                        }
+                  echo "level-1 boss defeated"
+            - name: skeleton check
+              run: |
+                  ls
+                  echo "Arsenel"
+                            
