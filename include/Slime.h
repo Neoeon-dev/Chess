@@ -163,8 +163,19 @@ public:
 
         QFuture<Move> future = QtConcurrent::run(
             [boardCopy]() mutable -> Move {
-                Engine engine(boardCopy, Evaluation::evaluateNormal);
-                return engine.bestMove(5);
+                try {
+                    Engine engine(
+                        boardCopy,
+                        Evaluation::evaluatePieceSquareTables
+                    );
+
+                    return engine.bestMove(3);
+                }
+                catch (const std::exception& e) {
+                    std::cerr << "AI ERROR: "
+                            << e.what() << std::endl;
+                    throw;
+                }
             }
         );
 

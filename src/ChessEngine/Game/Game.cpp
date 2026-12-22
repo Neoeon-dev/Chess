@@ -131,7 +131,11 @@ int Game::makeMove(const Move& move){
     int rank1 = move.from/8, file1 = move.from%8, rank2 = move.to/8, file2 = move.to%8;
     MoveState moveState = MoveState();
     moveState.move = move;
-    moveState.CapturedPiece = board.board[rank2][file2];
+    if (move.isEnPassant) {
+        moveState.CapturedPiece = board.board[rank1][file2];
+    } else {
+        moveState.CapturedPiece = board.board[rank2][file2];
+    }
     moveState.MovedPiece = board.board[rank1][file1];
     moveState.oldcastlingRights = board.castlingRights;
     moveState.oldEnpassantSquare = board.enPassantSquare;
@@ -183,7 +187,7 @@ int Game::undoMove(){
 
     board.castlingRights = prev.oldcastlingRights;
     board.enPassantSquare = prev.oldEnpassantSquare;
-    board.sideToMove = BoardUtils::oppositeColor(prev.MovedPiece);
+    board.sideToMove = BoardUtils::whatColor(prev.MovedPiece);
     halfMoves = prev.oldHalfMove;
     hash = prev.oldhash;
     
