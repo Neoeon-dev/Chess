@@ -22,10 +22,3 @@ jobs:
                   g++ --version
             - name: Engine skeleton check
               run: ls
-
-    
-    windows_launcher: 
-        runs-on: windows-latest
-
-    macos_launcher:
-        runs-on: macos-latest
